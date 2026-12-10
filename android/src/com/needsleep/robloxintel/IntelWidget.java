@@ -125,7 +125,7 @@ public class IntelWidget extends AppWidgetProvider {
             fcText = "คาดอีก 24ชม. " + f.optString("p") + " (" + Store.pct(f.optDouble("pct")) + ")\nโอกาสขึ้น "
                     + f.optInt("up") + "% · ความแม่น" + f.optString("conf");
         } else {
-            fcText = "การคาดการณ์จะเริ่มเมื่อมีข้อมูลย้อนหลัง ≥4 ชม.";
+            fcText = "พยากรณ์ 24ชม. เริ่มเมื่อเก็บข้อมูลครบ 4 ชม.";
         }
         v.setTextViewText(R.id.forecast, fcText);
 

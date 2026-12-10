@@ -52,6 +52,7 @@ final class Charts {
         int color = trendColor(v);
         if (forecast != null) color = forecast[0] >= v[v.length - 1] ? UP : DOWN;
         if (v.length >= 2) color = v[v.length - 1] >= v[0] ? UP : DOWN;
+        if (v.length < 4 && forecast == null) color = Color.parseColor("#00E5FF"); // too short to call a trend
 
         if (grid) {
             Paint g = new Paint(Paint.ANTI_ALIAS_FLAG);
