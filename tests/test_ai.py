@@ -28,6 +28,12 @@ class AiTest(unittest.TestCase):
         self.assertEqual(out["news"], {"0": "สรุปข่าว"})
         self.assertEqual(out["trends"], ["AI sim"])
 
+    def test_parse_recovers_truncated_reply(self):
+        cut = '{"summary": "ตลาดคึกคัก", "outlook": "น่าจะขึ้น", "trends": ["AI sim", "ธีมคริสต์มา'
+        out = AI.parse_reply(cut, WIDGET)
+        self.assertEqual(out["summary"], "ตลาดคึกคัก")
+        self.assertEqual(out["trends"][0], "AI sim")
+
     def test_parse_rejects_garbage(self):
         self.assertIsNone(AI.parse_reply("sorry, no json", WIDGET))
         self.assertIsNone(AI.parse_reply("{not json}", WIDGET))

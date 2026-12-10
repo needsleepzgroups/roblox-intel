@@ -140,14 +140,71 @@ def build_prompt(widget):
     return system, user
 
 
+def _loads_lenient(text):
+    """JSON object from a reply: strips fences/prose, and closes a reply cut off by max_tokens."""
+    text = text or ""
+    start = text.find("{")
+    if start < 0:
+        return None
+    end = text.rfind("}")
+    if end > start:
+        try:
+            return json.loads(text[start:end + 1])
+        except json.JSONDecodeError:
+            pass
+    body = text[start:]
+    # walk the text, remembering open brackets and whether we are inside a string
+    stack, in_str, esc, last_safe = [], False, False, 0
+    for i, ch in enumerate(body):
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch in "{[":
+            stack.append("}" if ch == "{" else "]")
+        elif ch in "}]":
+            if stack:
+                stack.pop()
+            last_safe = i + 1
+        elif ch == ",":
+            last_safe = i
+    for cut in (len(body), last_safe):
+        frag = body[:cut]
+        if in_str and cut == len(body):
+            frag += '"'
+        st, s2, e2 = [], False, False
+        for ch in frag:
+            if s2:
+                if e2:
+                    e2 = False
+                elif ch == "\\":
+                    e2 = True
+                elif ch == '"':
+                    s2 = False
+                continue
+            if ch == '"':
+                s2 = True
+            elif ch in "{[":
+                st.append("}" if ch == "{" else "]")
+            elif ch in "}]" and st:
+                st.pop()
+        try:
+            return json.loads(frag.rstrip().rstrip(",") + "".join(reversed(st)))
+        except json.JSONDecodeError:
+            continue
+    return None
+
+
 def parse_reply(text, widget):
     """Extract and sanitize the JSON reply; drop anything referring to unknown games/news."""
-    m = re.search(r"\{.*\}", text or "", re.S)
-    if not m:
-        return None
-    try:
-        raw = json.loads(m.group(0))
-    except json.JSONDecodeError:
+    raw = _loads_lenient(text)
+    if not isinstance(raw, dict):
         return None
 
     def clip(s, n=160):
@@ -193,14 +250,21 @@ def _try(model, widget, key, reg, now):
             "model": model,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "temperature": 0.3,
-            "max_tokens": 1800,
-        }, key=key, timeout=120)
+            "max_tokens": 6000,
+            "response_format": {"type": "json_object"},
+            "reasoning": {"effort": "low", "exclude": True},
+        }, key=key, timeout=150)
         if res.get("error"):
             raise RuntimeError(str(res["error"].get("message", res["error"]))[:120])
-        text = res["choices"][0]["message"]["content"]
+        choice = res["choices"][0]
+        msg = choice.get("message") or {}
+        text = msg.get("content") or ""
         parsed = parse_reply(text, widget)
+        if not parsed and msg.get("reasoning"):
+            parsed = parse_reply(msg["reasoning"], widget)   # some models put the answer in reasoning
         if not parsed:
-            raise ValueError("ตอบไม่เป็น JSON ที่ใช้ได้")
+            snippet = re.sub(r"\s+", " ", text)[:80]
+            raise ValueError(f"JSON ใช้ไม่ได้ (finish={choice.get('finish_reason')}, {len(text)} ตัวอักษร: {snippet})")
     except Exception as e:  # noqa: BLE001 - every failure is data for the ranking
         st["last_fail"] = now.isoformat(timespec="seconds")
         st["err"] = _short_err(e)
