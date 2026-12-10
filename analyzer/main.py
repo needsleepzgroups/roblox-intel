@@ -7,6 +7,7 @@ Usage:
 """
 import argparse
 import json
+import math
 import os
 import sys
 from datetime import datetime, timedelta, timezone
@@ -15,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import analyze as A  # noqa: E402
 import forecast as F  # noqa: E402
 import ai as AI  # noqa: E402
+import money as M  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HISTORY = os.path.join(ROOT, "data", "history.json")
@@ -39,6 +41,79 @@ def save_json(path, obj, compact=False):
             json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
         else:
             json.dump(obj, f, ensure_ascii=False, indent=1)
+
+
+def build_app(widget, raw, rows, genres, news, news_themes, issues, outage, words, snaps, now):
+    """Full dataset for the in-app screens (all tracked games with series and forecasts)."""
+    by_id = {g["id"]: g for g in raw["games"]}
+    series_by = {r["id"]: [int(p) for _, p in F.game_series(r["id"], r["playing"], snaps)] for r in rows}
+    norm = M.norm_factor([(M.monetization(r)[0], M.avg_ccu(series_by[r["id"]], r["playing"])) for r in rows])
+    games = []
+    for r in rows:
+        g = by_id[r["id"]]
+        pts = F.game_series(r["id"], r["playing"], snaps)
+        fc = F.holt_forecast(pts) if r["playing"] >= 300 else None
+        prev6 = None
+        if r["g6"] is not None:
+            prev6 = (r["playing"] + 100) / math.exp(r["g6"]) - 100
+        series = [int(p) for _, p in pts]
+        pct24 = round((r["playing"] - r["prev24"]) / max(r["prev24"], 1) * 100, 1) if r["prev24"] is not None else None
+        money = M.estimate(r, M.avg_ccu(series, r["playing"]), pct24, norm)
+        passes = g.get("passes")
+        games.append({
+            **money,
+            "creator": g.get("creator", ""), "verified": g.get("verified", False), "members": g.get("fans") or 0,
+            "ctype": g.get("creator_type", ""), "price": g.get("price") or 0, "max": g.get("max") or 0,
+            "gp": None if passes is None else [len(passes), int(sorted(passes)[len(passes) // 2]) if passes else 0,
+                                                 max(passes) if passes else 0],
+            "id": r["id"], "place": g["place"], "name": A.clean_name(g["name"]) or g["name"], "full": g["name"],
+            "genre": g["genre"], "sub": g.get("subgenre") or "",
+            "n": r["playing"], "visits": g["visits"], "fav": g["favorites"],
+            "rating": round(r["rating"] * 100), "votes": g["up"] + g["down"],
+            "age_d": round(r["age_d"], 1), "upd_h": round(r["upd_h"], 1),
+            "mom": round(r["momentum"], 2),
+            "pct24": pct24,
+            "pct6": round((r["playing"] - prev6) / max(prev6, 1) * 100, 1) if prev6 else None,
+            "sorts": g.get("sorts", {}),
+            "s": series,
+            "fc": None if fc is None else {"pv": int(fc["pred"]), "lo": int(fc["lo"]), "hi": int(fc["hi"]),
+                                         "pct": round(fc["pct"] * 100, 1), "up": round(fc["p_up"] * 100),
+                                         "conf": fc["conf"]},
+        })
+    gnames = {}
+    for r in sorted(rows, key=lambda r: r["playing"], reverse=True):
+        gnames.setdefault(r["genre"], [])
+        if len(gnames[r["genre"]]) < 3:
+            gnames[r["genre"]].append(A.clean_name(r["name"]) or r["name"])
+    fx = M.fx_block(raw.get("fx"))
+    fx["norm"] = round(norm, 3)
+    gen_rev = {}
+    for x in games:
+        gen_rev[x["genre"]] = gen_rev.get(x["genre"], 0) + x["rev"][1]
+    total_rev = sum(gen_rev.values()) or 1
+    top_rev = sorted(games, key=lambda x: x["rev"][1], reverse=True)[:5]
+    money = {"usd_d": round(total_rev), "thb_d": round(total_rev * fx["thb"]),
+             "top": [{"id": x["id"], "name": x["name"], "usd_d": x["rev"][1]} for x in top_rev],
+             "d24": round(sum(x.get("dr") or 0 for x in games))}
+    return {
+        "v": 2, "fx": fx, "money": money, "sort_names": raw.get("sort_names", {}),
+        "updated": widget["updated"], "updated_th": widget["updated_th"],
+        "headline": widget["headline"], "insights": widget["insights"], "market": widget["market"],
+        "note": widget["note"], "outage": bool(outage),
+        "games": games,
+        "genres": [{"g": x["genre"], "share": round(x["share"] * 100, 1),
+                    "d": round(x["dshare"] * 100, 2) if x["dshare"] is not None else None,
+                    "n": x["n"], "new": x["new"], "heat": round(x["heat"], 2), "opp": round(x["opportunity"], 2),
+                    "conc": round(x["conc"] * 100), "top": gnames.get(x["genre"], []),
+                    "rev": round(gen_rev.get(x["genre"], 0)), "rsh": round(gen_rev.get(x["genre"], 0) / total_rev * 100, 1)}
+                   for x in genres],
+        "news": [{"t": n["title"], "url": n["url"], "theme": n["theme"], "why": n["why"], "age_h": round(n["age_h"], 1),
+                  "likes": n["likes"], "posts": n["posts"], "heat": n["heat"], "action": n["action"]} for n in news],
+        "themes": dict(news_themes),
+        "issues": [{"t": i["theme"], "sev": i["severity"], "n": i["count"], "replies": i["replies"],
+                    "share": round(i["share"] * 100), "ex": i["example"], "url": i["url"]} for i in issues],
+        "words": [{"w": w, "lift": round(k, 2) if isinstance(k, (int, float)) else k} for w, k in words],
+    }
 
 
 def run(raw, now, history):
@@ -108,6 +183,8 @@ def run(raw, now, history):
         "history_ready": has_hist,
         "note": "" if has_hist else "⏳ กำลังเก็บข้อมูลย้อนหลัง ครบ 12–24ชม. จะเห็นเกมขาลงและ % เปลี่ยนแปลงจริง",
     }
+    app = build_app(widget, raw, rows, genres, news, news_themes, issues, outage, words, snaps, now)
+    market["thb_d"] = app["money"]["thb_d"]
     report = {"widget": widget, "news_themes": news_themes, "issues": issues, "genres": genres,
               "games": [{k: r[k] for k in ("id", "name", "playing", "genre", "momentum", "age_d", "upd_h", "rating", "g24", "g6")}
                         for r in rows]}
@@ -115,10 +192,13 @@ def run(raw, now, history):
                                                          if g["playing"] >= SNAP_MIN_PLAYING}}
     cutoff = now - timedelta(days=KEEP_DAYS)
     history = [h for h in history if A.parse_ts(h["ts"]) >= cutoff] + [snap]
-    return widget, report, history
+    return widget, report, history, app
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw")
     ap.add_argument("--save-raw")
@@ -133,16 +213,21 @@ def main():
         raw = load_json(args.raw, None)
     else:
         import fetch
-        raw = {"devforum": fetch.fetch_devforum(), "games": fetch.fetch_games()}
+        games, sort_names = fetch.fetch_games()
+        raw = {"devforum": fetch.fetch_devforum(), "games": games, "sort_names": sort_names, "fx": fetch.fetch_fx()}
         if args.save_raw:
             save_json(args.save_raw, raw)
     history = load_json(args.history, [])
-    widget, report, history = run(raw, now, history)
+    widget, report, history, app = run(raw, now, history)
     ai, cache = AI.commentary(widget, load_json(args.ai_cache, {}), now, force=args.force_ai,
                               log=lambda s: print(s, file=sys.stderr))
     if ai:
         widget["ai"] = ai
     save_json(args.ai_cache, cache)
+    if ai:
+        app["ai"] = ai
+    app["ai_models"] = AI.leaderboard(cache, ai["model"] if ai else None)
+    save_json(os.path.join(args.out, "app.json"), app, compact=True)
     save_json(os.path.join(args.out, "widget.json"), widget, compact=True)
     save_json(os.path.join(args.out, "report.json"), report)
     save_json(args.history, history, compact=True)

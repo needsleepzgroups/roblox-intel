@@ -14,6 +14,12 @@ public class RefreshJob extends JobService {
             } catch (Exception e) {
                 retry = true;
             }
+            try {
+                AppStore.download(getApplicationContext());
+                Alerts.check(getApplicationContext(), AppStore.load(getApplicationContext()));
+            } catch (Exception e) {
+                retry = true;
+            }
             IntelWidget.render(getApplicationContext(), false);
             jobFinished(params, retry);
         }).start();

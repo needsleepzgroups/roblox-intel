@@ -33,8 +33,11 @@ if ($LASTEXITCODE) { throw "aapt2 link failed" }
 
 # Java -> dex
 $srcs = Get-ChildItem "$here\src", "$out\gen" -Recurse -Filter *.java | ForEach-Object FullName
-& javac --release 11 -encoding UTF-8 -classpath $jar -d "$out\classes" @srcs
-if ($LASTEXITCODE) { throw "javac failed" }
+$ErrorActionPreference = "Continue"   # javac prints notes (deprecation) on stderr
+& javac --release 11 -encoding UTF-8 -Xlint:-deprecation -classpath $jar -d "$out\classes" @srcs 2>&1 | ForEach-Object { "$_" }
+$code = $LASTEXITCODE
+$ErrorActionPreference = "Stop"
+if ($code) { throw "javac failed" }
 $classes = Get-ChildItem "$out\classes" -Recurse -Filter *.class | ForEach-Object FullName
 & "$bt\d8.bat" --lib $jar --min-api 26 --output $out @classes
 if ($LASTEXITCODE) { throw "d8 failed" }

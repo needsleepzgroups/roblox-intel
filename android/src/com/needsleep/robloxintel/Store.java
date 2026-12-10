@@ -112,9 +112,22 @@ final class Store {
         return new String[]{"•", s};
     }
 
-    static List<Row> rows(JSONObject d) {
+    static List<Row> rows(JSONObject d, android.content.Context ctx) {
         List<Row> rows = new ArrayList<>();
         if (d == null) return rows;
+        if (ctx != null) {
+            try {
+                d = new JSONObject(d.toString());
+            } catch (Exception e) {
+                return rows;
+            }
+            if (!Prefs.on(ctx, Prefs.W_AI)) d.remove("ai");
+            if (!Prefs.on(ctx, Prefs.W_INSIGHTS)) d.remove("insights");
+            if (!Prefs.on(ctx, Prefs.W_FALLING)) { d.remove("falling"); d.remove("note"); }
+            if (!Prefs.on(ctx, Prefs.W_GENRES)) { d.remove("genres"); d.remove("words"); }
+            if (!Prefs.on(ctx, Prefs.W_NEWS)) d.remove("news");
+            if (!Prefs.on(ctx, Prefs.W_ISSUES)) d.remove("issues");
+        }
         JSONObject ai = d.optJSONObject("ai");
         if (ai != null) {
             String model = ai.optString("model", "");

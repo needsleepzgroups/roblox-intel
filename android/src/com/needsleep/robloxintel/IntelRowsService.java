@@ -28,7 +28,7 @@ public class IntelRowsService extends RemoteViewsService {
 
         @Override
         public void onDataSetChanged() {
-            rows = Store.rows(Store.load(ctx));
+            rows = Store.rows(Store.load(ctx), ctx);
         }
 
         @Override public void onDestroy() { rows.clear(); }

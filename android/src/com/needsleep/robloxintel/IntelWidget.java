@@ -46,6 +46,12 @@ public class IntelWidget extends AppWidgetProvider {
             try {
                 Store.download(app);
                 render(app, false);
+                try {
+                    AppStore.download(app);
+                    Alerts.check(app, AppStore.load(app));
+                } catch (Exception ignored) {
+                    // widget data is enough; app data refreshes next time
+                }
             } catch (Exception e) {
                 renderError(app, e.getMessage());
             } finally {
@@ -56,10 +62,13 @@ public class IntelWidget extends AppWidgetProvider {
 
     static void schedule(Context ctx) {
         JobScheduler js = ctx.getSystemService(JobScheduler.class);
-        if (js == null || js.getPendingJob(JOB_ID) != null) return;
+        long period = Prefs.refreshHours(ctx) * 60 * 60 * 1000L;
+        if (js == null) return;
+        JobInfo pending = js.getPendingJob(JOB_ID);
+        if (pending != null && pending.getIntervalMillis() == period) return;
         JobInfo job = new JobInfo.Builder(JOB_ID, new ComponentName(ctx, RefreshJob.class))
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                .setPeriodic(60 * 60 * 1000L)
+                .setPeriodic(period)
                 .setPersisted(false)
                 .build();
         js.schedule(job);
@@ -127,6 +136,7 @@ public class IntelWidget extends AppWidgetProvider {
         } else {
             fcText = "พยากรณ์ 24ชม. เริ่มเมื่อเก็บข้อมูลครบ 4 ชม.";
         }
+        if (m.optDouble("thb_d", 0) > 0) fcText += "\n💰 เม็ดเงินผู้สร้าง ~฿" + Ui.num(m.optDouble("thb_d")) + "/วัน";
         v.setTextViewText(R.id.forecast, fcText);
 
         int heat = m.optInt("heat", 50);

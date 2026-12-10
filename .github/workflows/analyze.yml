@@ -15,7 +15,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,7 +31,7 @@ jobs:
         run: |
           git config user.name "roblox-intel-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add docs/widget.json docs/report.json data/history.json data/ai_cache.json
+          git add docs/widget.json docs/app.json docs/report.json data/history.json data/ai_cache.json
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "data: $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
