@@ -116,7 +116,8 @@ final class Store {
             rows.add(new Row(true, "📢 ข่าวนักพัฒนา", "", "", null));
             for (int i = 0; i < news.length(); i++) {
                 JSONObject n = news.optJSONObject(i);
-                rows.add(new Row(false, n.optString("heat") + n.optString("t"), n.optString("age"),
+                String heat = n.optString("heat");
+                rows.add(new Row(false, (heat.isEmpty() ? "" : heat + " ") + n.optString("t"), n.optString("age"),
                         n.optString("why"), n.optString("url", null)));
             }
         }
