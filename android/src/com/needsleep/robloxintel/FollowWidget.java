@@ -32,7 +32,7 @@ public class FollowWidget extends AppWidgetProvider {
         return t;
     }
 
-    static int mode(Context c, int id) { return Prefs.sp(c).getInt("fw_mode_" + id, Follow.M_ALL); }
+    static int mode(Context c, int id) { return Prefs.sp(c).getInt("fw_mode_" + id, Follow.M_MINE); }   // new widgets open on the studio's own groups
 
     static long group(Context c, int id) { return Prefs.sp(c).getLong("fw_group_" + id, 0); }
 

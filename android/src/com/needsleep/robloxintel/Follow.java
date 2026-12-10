@@ -50,7 +50,22 @@ final class Follow {
     // ------------------------------------------------------------------ follow lists
 
     static Set<String> set(Context c, String key) {
+        seed(c);
         return new HashSet<>(Prefs.sp(c).getStringSet(key, new HashSet<>()));
+    }
+
+    /** Once per install: follow the studio's own groups (R.string.default_groups) and mark them as "mine". */
+    private static void seed(Context c) {
+        android.content.SharedPreferences p = Prefs.sp(c);
+        if (p.getBoolean("seeded_default", false)) return;
+        Set<String> g = new HashSet<>(p.getStringSet(GROUPS, new HashSet<>()));
+        Set<String> m = new HashSet<>(p.getStringSet(MINE, new HashSet<>()));
+        for (String id : c.getString(R.string.default_groups).split(",")) {
+            if (id.trim().isEmpty()) continue;
+            g.add(id.trim());
+            m.add(id.trim());
+        }
+        p.edit().putStringSet(GROUPS, g).putStringSet(MINE, m).putBoolean("seeded_default", true).commit();
     }
 
     private static boolean toggle(Context c, String key, long id) {
@@ -564,7 +579,7 @@ final class Follow {
         List<Store.Row> rows = new ArrayList<>();
         JSONObject games = d.optJSONObject("games"), groups = d.optJSONObject("groups");
         if (mode == M_TRENDS) {
-            trends(c, rows);
+            trends(c, rows, 25);
             return rows;
         }
         if (games == null) return rows;
@@ -594,6 +609,8 @@ final class Follow {
                     addGames(c, d, rows, gamesOf(games, G), thb, false);
                 }
                 if (my.isEmpty()) rows.add(Store.section("ยังไม่ได้ทำเครื่องหมายกลุ่มของฉัน", "เปิดแอป › ติดตาม"));
+                for (JSONObject G : my) addEvents(rows, d, "G" + G.optLong("id"), 6);
+                if (rows.size() < 16) trends(c, rows, 16 - rows.size());   // fill the widget with what is hot right now
                 break;
             case M_GROUP: {
                 JSONObject G = groups.optJSONObject(String.valueOf(gid));
@@ -622,6 +639,7 @@ final class Follow {
                     addGames(c, d, rows, gs, thb, false);
                 }
                 addEvents(rows, d, null, 8);
+                if (rows.size() < 16) trends(c, rows, 16 - rows.size());
         }
         return rows;
     }
@@ -713,7 +731,7 @@ final class Follow {
         rows.addAll(out);
     }
 
-    private static void trends(Context c, List<Store.Row> rows) {
+    private static void trends(Context c, List<Store.Row> rows, int max) {
         JSONObject app = AppStore.load(c);
         JSONArray g = app != null ? app.optJSONArray("games") : null;
         if (g == null) { rows.add(Store.section("ยังไม่มีข้อมูลตลาด", "แตะ ⟳")); return; }
@@ -722,7 +740,7 @@ final class Follow {
         Collections.sort(list, (a, b) -> Double.compare(b.optDouble("mom"), a.optDouble("mom")));
         double thb = thb(c);
         rows.add(Store.section("🔥 แมพมาแรงตอนนี้", "จาก " + g.length() + " เกมในชาร์ต"));
-        for (int i = 0; i < Math.min(25, list.size()); i++) {
+        for (int i = 0; i < Math.min(Math.max(max, 3), list.size()); i++) {
             JSONObject x = list.get(i);
             Store.Row r = new Store.Row(Store.GAME, (Prefs.watching(c, x.optLong("id")) ? "★ " : "") + x.optString("name"));
             r.rank = String.valueOf(i + 1);
