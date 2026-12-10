@@ -115,6 +115,28 @@ final class Store {
     static List<Row> rows(JSONObject d) {
         List<Row> rows = new ArrayList<>();
         if (d == null) return rows;
+        JSONObject ai = d.optJSONObject("ai");
+        if (ai != null) {
+            String model = ai.optString("model", "");
+            int slash = model.indexOf('/');
+            model = (slash >= 0 ? model.substring(slash + 1) : model).replace(":free", "");
+            rows.add(section("มุมมอง AI", ("AI · " + model).toUpperCase(java.util.Locale.US)));
+            addAi(rows, "🤖", ai.optString("summary"));
+            addAi(rows, "🔭", ai.optString("outlook"));
+            JSONArray mv = ai.optJSONArray("movers");
+            for (int i = 0; mv != null && i < mv.length(); i++) {
+                JSONObject m = mv.optJSONObject(i);
+                addAi(rows, "🎯", m.optString("name") + ": " + m.optString("why"));
+            }
+            JSONArray tr = ai.optJSONArray("trends");
+            for (int i = 0; tr != null && i < tr.length(); i++) addAi(rows, "💡", tr.optString(i));
+            JSONArray w = ai.optJSONArray("watch");
+            for (int i = 0; w != null && i < w.length(); i++) addAi(rows, "👀", w.optString(i));
+            double age = ai.optDouble("age_h", 0);
+            addAi(rows, "ⓘ", "AI วิเคราะห์จากข้อมูลด้านล่าง"
+                    + (age >= 1 ? " เมื่อ " + Math.round(age) + " ชม.ก่อน" : "") + " · อาจคลาดเคลื่อน ควรตรวจสอบก่อนตัดสินใจ");
+        }
+        JSONObject tldr = ai != null ? ai.optJSONObject("news") : null;
         JSONArray rising = d.optJSONArray("rising");
         if (rising != null && rising.length() > 0) {
             rows.add(section("แมพกำลังขึ้น", "TOP GAINERS"));
@@ -176,7 +198,8 @@ final class Store {
             for (int i = 0; i < news.length(); i++) {
                 JSONObject n = news.optJSONObject(i);
                 Row r = new Row(ITEM, n.optString("t"));
-                r.sub = n.optString("why");
+                String sum = tldr != null ? tldr.optString(String.valueOf(i), "") : "";
+                r.sub = sum.isEmpty() ? n.optString("why") : "🤖 " + sum;
                 r.pill = n.optString("age");
                 r.dot = n.optString("heat").isEmpty() ? 2 : 1;
                 r.url = n.optString("url", null);
@@ -199,6 +222,13 @@ final class Store {
             }
         }
         return rows;
+    }
+
+    private static void addAi(List<Row> rows, String icon, String text) {
+        if (text == null || text.trim().isEmpty()) return;
+        Row r = new Row(INSIGHT, text.trim());
+        r.icon = icon;
+        rows.add(r);
     }
 
     private static void addGames(List<Row> rows, JSONArray arr) {

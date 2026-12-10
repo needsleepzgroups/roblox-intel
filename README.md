@@ -17,3 +17,12 @@ python -m unittest discover -s tests
 
 ## Widget
 `android/` contains the widget app (Java, no external libraries). It downloads `docs/widget.json` and renders it.
+
+## Optional AI commentary (OpenRouter free models)
+
+If the repository secret `OPENROUTER_API_KEY` is set, `analyzer/ai.py` asks a free
+OpenRouter model (picked automatically from the live `:free` list) for a Thai summary,
+market outlook, reasons behind movers, one-line news recaps, likely trends and things to
+watch. It runs at most every 3 hours and the result is cached in `data/ai_cache.json`.
+Replies are validated (unknown games/news are dropped). With no key, a failure or an
+unusable reply, the rule-based widget is published unchanged.

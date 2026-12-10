@@ -14,9 +14,11 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import analyze as A  # noqa: E402
 import forecast as F  # noqa: E402
+import ai as AI  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HISTORY = os.path.join(ROOT, "data", "history.json")
+AI_CACHE = os.path.join(ROOT, "data", "ai_cache.json")
 OUT_DIR = os.path.join(ROOT, "docs")
 KEEP_DAYS = 4
 SNAP_MIN_PLAYING = 300
@@ -123,6 +125,8 @@ def main():
     ap.add_argument("--history", default=HISTORY)
     ap.add_argument("--out", default=OUT_DIR)
     ap.add_argument("--now")
+    ap.add_argument("--ai-cache", default=AI_CACHE)
+    ap.add_argument("--force-ai", action="store_true")
     args = ap.parse_args()
     now = A.parse_ts(args.now) if args.now else datetime.now(timezone.utc)
     if args.raw:
@@ -134,6 +138,11 @@ def main():
             save_json(args.save_raw, raw)
     history = load_json(args.history, [])
     widget, report, history = run(raw, now, history)
+    ai, cache = AI.commentary(widget, load_json(args.ai_cache, {}), now, force=args.force_ai,
+                              log=lambda s: print(s, file=sys.stderr))
+    if ai:
+        widget["ai"] = ai
+    save_json(args.ai_cache, cache)
     save_json(os.path.join(args.out, "widget.json"), widget, compact=True)
     save_json(os.path.join(args.out, "report.json"), report)
     save_json(args.history, history, compact=True)
