@@ -518,7 +518,7 @@ final class Lookup {
         st.add(new String[]{"ต่อเดือน", "฿" + Ui.num(mid * thb * 30)});
         st.add(new String[]{"ต่อปี", "฿" + Ui.num(mid * thb * 365)});
         st.add(new String[]{"Robux ที่ผู้สร้างได้/วัน", Ui.num(mid / 0.0038) + " R$"});
-        st.add(new String[]{"มูลค่าแมพ", "฿" + Ui.num(val * thb) + "\n($" + Ui.num(val * 0.4) + "–" + Ui.num(val * 1.8) + ")"});
+        st.add(new String[]{"มูลค่าแมพ", "฿" + Ui.num(val * thb) + "\n(฿" + Ui.num(val * 0.4 * thb) + "–" + Ui.num(val * 1.8 * thb) + ")"});
         grid(a, c, st);
         StringBuilder sb = new StringBuilder();
         for (String w : why) sb.append(sb.length() == 0 ? "" : " · ").append(w);

@@ -556,15 +556,17 @@ public class MainActivity extends Activity {
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         mid.addView(name);
         String paid = g.optInt("price") > 0 ? " · 💰" + g.optInt("price") + " R$" : "";
-        if (rev(g) > 0) paid += " · ~฿" + Ui.num(rev(g) * thb()) + "/วัน";
         TextView sub = Ui.text(this, g.optString("genre") + " · 👍 " + g.optInt("rating") + "% · " + ageText(g) + paid, 11.5f, Ui.MUTED, false);
         sub.setSingleLine(true);
         sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
         mid.addView(sub);
         JSONObject fc = g.optJSONObject("fc");
-        if (fc != null) {
-            TextView f = Ui.text(this, "คาด " + Ui.num(fc.optDouble("pv")) + " (" + Ui.pct(fc.optDouble("pct")) + ") · ขึ้นต่อ " + fc.optInt("up") + "%", 11.5f, 0xFFAEB6C8, false);
+        String third = fc != null ? "คาด " + Ui.num(fc.optDouble("pv")) + " (" + Ui.pct(fc.optDouble("pct")) + ") · " : "";
+        if (rev(g) > 0) third += "💰 ~฿" + Ui.num(rev(g) * thb()) + "/วัน";
+        if (!third.isEmpty()) {
+            TextView f = Ui.text(this, third, 11.5f, 0xFFAEB6C8, false);
             f.setSingleLine(true);
+            f.setEllipsize(android.text.TextUtils.TruncateAt.END);
             mid.addView(f);
         }
         r.addView(mid, Ui.weight(1));
@@ -591,6 +593,11 @@ public class MainActivity extends Activity {
     private TextView changePill(JSONObject g) {
         if (has(g, "pct24")) return Ui.pill(this, Ui.pct(g.optDouble("pct24")), Ui.signColor(g.optDouble("pct24")));
         if (has(g, "pct6")) return Ui.pill(this, Ui.pct(g.optDouble("pct6")) + " 6ช", Ui.signColor(g.optDouble("pct6")));
+        int[] s = Store.ints(g.optJSONArray("s"));
+        if (s != null && s.length >= 4 && s[0] > 0) {   // recorded series: show its change so pill and sparkline agree
+            double c = (s[s.length - 1] - s[0]) * 100.0 / s[0];
+            return Ui.pill(this, Ui.pct(c) + " กราฟ", Ui.signColor(c));
+        }
         double m = g.optDouble("mom");
         return m >= 0.6 ? Ui.pill(this, "▲ มาแรง", Ui.UP) : (m <= -0.7 ? Ui.pill(this, "▼ อ่อนตัว", Ui.DOWN) : Ui.pill(this, "ทรงตัว", Ui.MUTED));
     }
@@ -907,7 +914,7 @@ public class MainActivity extends Activity {
         st.add(new String[]{"ต่อปี", "฿" + Ui.num(r.optDouble(1) * fx * 365)});
         st.add(new String[]{"Robux ที่ผู้สร้างได้/วัน", Ui.num(g.optDouble("rbx")) + " R$"});
         JSONArray v = g.optJSONArray("val");
-        if (v != null) st.add(new String[]{"มูลค่าแมพ", "฿" + Ui.num(v.optDouble(1) * fx) + "\n($" + Ui.num(v.optDouble(0)) + "–" + Ui.num(v.optDouble(2)) + ")"});
+        if (v != null) st.add(new String[]{"มูลค่าแมพ", "฿" + Ui.num(v.optDouble(1) * fx) + "\n(฿" + Ui.num(v.optDouble(0) * fx) + "–" + Ui.num(v.optDouble(2) * fx) + ")"});
         if (has(g, "dr")) {
             double dr = g.optDouble("dr");
             st.add(new String[]{"ผลกระทบ 24 ชม.", (dr >= 0 ? "+" : "−") + "฿" + Ui.num(Math.abs(dr) * fx) + "/วัน"});
