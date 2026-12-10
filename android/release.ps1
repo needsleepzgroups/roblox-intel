@@ -50,8 +50,14 @@ $version = [ordered]@{
 $json = $version | ConvertTo-Json -Depth 3
 if ($DryRun) { Write-Host "dry run, version.json would be:`n$json"; return }
 
+# push the source first so the release tag points at the code it was built from
+git -C $root pull --rebase
+if ($LASTEXITCODE) { throw "git pull --rebase failed" }
+git -C $root push
+if ($LASTEXITCODE) { throw "git push failed" }
+$head = (git -C $root rev-parse HEAD).Trim()
 $body = if ($Notes.Count) { ($Notes | ForEach-Object { "- $_" }) -join "`n" } else { "Roblox Intel $name" }
-& gh release create $tag $out --repo $Repo --title "Roblox Intel $name" --notes $body
+& gh release create $tag $out --repo $Repo --target $head --title "Roblox Intel $name" --notes $body
 if ($LASTEXITCODE) { throw "gh release create failed" }
 
 [IO.File]::WriteAllText($current, $json + "`n", [Text.UTF8Encoding]::new($false))
