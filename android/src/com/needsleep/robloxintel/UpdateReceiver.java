@@ -41,9 +41,14 @@ public class UpdateReceiver extends BroadcastReceiver {
             PendingIntent pi = PendingIntent.getActivity(c, NOTE, confirm, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Alerts.postIntent(c, NOTE, "🆕 แตะเพื่อติดตั้งอัปเดต Roblox Intel", "Android ขอให้ยืนยันการติดตั้งครั้งนี้ (ครั้งต่อไปจะติดตั้งเองได้)", pi);
         } else if (st != PackageInstaller.STATUS_SUCCESS) {
-            String err = "ติดตั้งไม่สำเร็จ (" + st + ")" + (msg != null ? ": " + msg : "");
+            boolean blocked = st == PackageInstaller.STATUS_FAILURE_BLOCKED
+                    || (msg != null && msg.contains("VERIFICATION_FAILURE"));
+            String err = blocked ? Updater.BLOCKED : "ติดตั้งไม่สำเร็จ (" + st + ")" + (msg != null ? ": " + msg : "");
             Prefs.str(c, Updater.ERR, err);
-            if (st != PackageInstaller.STATUS_FAILURE_ABORTED) Alerts.post(c, NOTE, "อัปเดต Roblox Intel ไม่สำเร็จ", err, null);
+            if (st != PackageInstaller.STATUS_FAILURE_ABORTED) {
+                Alerts.post(c, NOTE, blocked ? "Play Protect บล็อกอัปเดต Roblox Intel" : "อัปเดต Roblox Intel ไม่สำเร็จ",
+                        blocked ? "แตะเพื่อดูวิธีติดตั้ง" : err, "intel://update");
+            }
         }
     }
 }

@@ -1482,7 +1482,7 @@ public class MainActivity extends Activity {
             if (!notes.isEmpty()) u.addView(Ui.text(this, notes, 12, Ui.MUTED, false), Ui.matchWrap(this, 6));
         }
         String err = Prefs.str(this, Updater.ERR);
-        if (!err.isEmpty()) u.addView(Ui.text(this, "⚠ ครั้งล่าสุด: " + err, 12, Ui.WARN, false), Ui.matchWrap(this, 6));
+        if (!err.isEmpty()) u.addView(Ui.text(this, Updater.BLOCKED.equals(err) ? "⚠ " + err : "⚠ ครั้งล่าสุด: " + err, 12, Ui.WARN, false), Ui.matchWrap(this, 6));
         LinearLayout b = Ui.row(this);
         b.addView(button(avail != null ? "⬇ อัปเดตเป็น " + avail.optString("name") : "ตรวจสอบอัปเดต", v -> {
             if (Updater.available(this) != null) { updateNow(); return; }

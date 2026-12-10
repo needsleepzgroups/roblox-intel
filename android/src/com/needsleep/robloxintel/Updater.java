@@ -30,6 +30,11 @@ final class Updater {
     static final String ACTION_STATUS = "com.needsleep.robloxintel.INSTALL_STATUS";
     private static final String JSON = "upd_json", CHECKED = "upd_checked", NOTIFIED = "upd_notified";
     static final String ERR = "upd_err";
+    /** Shown when Google Play Protect refuses the self-install (it does this for sideloaded apps that install APKs). */
+    static final String BLOCKED = "Google Play Protect บล็อกการติดตั้ง\n"
+            + "วิธีแก้ (เลือกอย่างใดอย่างหนึ่ง):\n"
+            + "1. กดอัปเดตอีกครั้ง พอ Play Protect เตือน ให้แตะ \"รายละเอียดเพิ่มเติม\" แล้ว \"ยืนยันว่าจะติดตั้ง\"\n"
+            + "2. เสียบสาย USB กับคอม แล้วรัน update-phones.ps1 (ลงให้ทุกเครื่องพร้อมกัน)";
     private static final java.util.concurrent.atomic.AtomicBoolean BUSY = new java.util.concurrent.atomic.AtomicBoolean();
     private static final String TRIED = "upd_tried", TRIED_AT = "upd_tried_at";
 
