@@ -4,6 +4,9 @@
     <string name="widget_name">Roblox Intel</string>
     <string name="widget_desc">ข่าว dev, ปัญหา, แมพขาขึ้น/ลง และเทรนด์ ที่วิเคราะห์แล้ว</string>
     <string name="data_url">https://raw.githubusercontent.com/needsleepzgroups/roblox-intel/main/docs/widget.json</string>
+    <string name="follow_widget_name">Roblox Intel · ติดตาม</string>
+    <string name="follow_widget_desc">แมพ/กลุ่มที่ติดตาม กลุ่มของฉัน ความเคลื่อนไหว หรือกระแสตลาด</string>
+    <string name="update_url">https://raw.githubusercontent.com/needsleepzgroups/roblox-intel/main/docs/version.json</string>
     <string name="loading">กำลังโหลด…</string>
     <string name="empty">แตะ ⟳ เพื่อโหลดข้อมูล</string>
 </resources>

@@ -22,6 +22,9 @@ public class LinkActivity extends Activity {
             } catch (Exception ignored) {
                 startActivity(new Intent(this, MainActivity.class));
             }
+        } else if ("intel".equals(scheme)) {          // in-app pages: intel://game/<id>, intel://group/<id>
+            startActivity(new Intent(this, MainActivity.class).setData(uri)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
         } else {
             startActivity(new Intent(this, MainActivity.class));
         }

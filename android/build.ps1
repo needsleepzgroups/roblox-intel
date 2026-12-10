@@ -5,7 +5,10 @@ param(
     [string]$Work = "E:\RobloxIntel",
     [string]$Platform = "android-34",
     [string]$BuildTools = "34.0.0",
-    [string]$DataUrl = ""
+    [string]$DataUrl = "",
+    [string]$UpdateUrl = "",          # test builds: point the updater somewhere else
+    [int]$VersionCode = 0,            # test builds: override the manifest version
+    [string]$VersionName = ""
 )
 $ErrorActionPreference = "Stop"
 if (-not $env:JAVA_HOME -or -not (Test-Path "$env:JAVA_HOME\bin\keytool.exe")) { $env:JAVA_HOME = "C:\Program Files\Java\jdk-22" }
@@ -26,8 +29,22 @@ if ($DataUrl) {
     $t = [regex]::Replace($t, '(<string name="data_url">)[^<]*(</string>)', "`${1}$DataUrl`${2}")
     [IO.File]::WriteAllText($sx, $t, [Text.UTF8Encoding]::new($false))
 }
+if ($UpdateUrl) {
+    $sx = "$out\res\values\strings.xml"
+    $t = [IO.File]::ReadAllText($sx)
+    $t = [regex]::Replace($t, '(<string name="update_url">)[^<]*(</string>)', "`${1}$UpdateUrl`${2}")
+    [IO.File]::WriteAllText($sx, $t, [Text.UTF8Encoding]::new($false))
+}
+$manifest = "$here\AndroidManifest.xml"
+if ($VersionCode -gt 0 -or $VersionName) {   # test builds: override the version without touching the source manifest
+    $m = [IO.File]::ReadAllText($manifest)
+    if ($VersionCode -gt 0) { $m = [regex]::Replace($m, 'android:versionCode="\d+"', "android:versionCode=""$VersionCode""") }
+    if ($VersionName) { $m = [regex]::Replace($m, 'android:versionName="[^"]*"', "android:versionName=""$VersionName""") }
+    $manifest = "$out\AndroidManifest.xml"
+    [IO.File]::WriteAllText($manifest, $m, [Text.UTF8Encoding]::new($false))
+}
 & "$bt\aapt2.exe" compile --dir "$out\res" -o "$out\res.zip"; if ($LASTEXITCODE) { throw "aapt2 compile failed" }
-& "$bt\aapt2.exe" link -I $jar --manifest "$here\AndroidManifest.xml" --java "$out\gen" `
+& "$bt\aapt2.exe" link -I $jar --manifest $manifest --java "$out\gen" `
     --min-sdk-version 26 --target-sdk-version 34 -o "$out\app.unaligned.apk" "$out\res.zip"
 if ($LASTEXITCODE) { throw "aapt2 link failed" }
 

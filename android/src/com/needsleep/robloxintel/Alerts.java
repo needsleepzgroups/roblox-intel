@@ -27,11 +27,20 @@ final class Alerts {
     }
 
     static void post(Context c, int id, String title, String body, String url) {
+        Intent open;
+        if (url != null && url.startsWith("intel://")) {
+            open = new Intent(c, MainActivity.class).setData(Uri.parse(url))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        } else {
+            open = url != null ? new Intent(Intent.ACTION_VIEW, Uri.parse(url)) : new Intent(c, MainActivity.class);
+        }
+        postIntent(c, id, title, body, PendingIntent.getActivity(c, id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+    }
+
+    static void postIntent(Context c, int id, String title, String body, PendingIntent pi) {
         channel(c);
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
-        Intent open = url != null ? new Intent(Intent.ACTION_VIEW, Uri.parse(url)) : new Intent(c, MainActivity.class);
-        PendingIntent pi = PendingIntent.getActivity(c, id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(c, CH)
                 .setSmallIcon(R.drawable.ic_launcher_fg)
                 .setContentTitle(title)
@@ -100,6 +109,23 @@ final class Alerts {
         }
         return posted;
     }
+
+    /** Notifications for movement in followed games / groups (new games, updates, swings, members). */
+    static int follow(Context c, java.util.List<JSONObject> events) {
+        if (events == null || events.isEmpty() || !Prefs.on(c, ALERTS_FOLLOW)) return 0;
+        int posted = 0;
+        for (JSONObject e : events) {
+            String kind = e.optString("kind");
+            if ("update".equals(kind) && !Prefs.on(c, ALERTS_FOLLOW_UPD)) continue;
+            if (posted >= 4) break;   // avoid a burst after a long gap
+            post(c, 500000 + (e.optString("title").hashCode() & 0xFFFF), e.optString("title"), e.optString("body"),
+                    Follow.link(e.optString("link")));
+            posted++;
+        }
+        return posted;
+    }
+
+    static final String ALERTS_FOLLOW = "alert_follow", ALERTS_FOLLOW_UPD = "alert_follow_upd";
 
     private static String forecastLine(JSONObject fc) {
         if (fc == null) return "";

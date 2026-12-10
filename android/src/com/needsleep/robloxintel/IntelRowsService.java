@@ -13,22 +13,28 @@ import java.util.List;
 public class IntelRowsService extends RemoteViewsService {
     @Override
     public RemoteViewsFactory onGetViewFactory(Intent intent) {
-        return new Factory(getApplicationContext());
+        return new Factory(getApplicationContext(), intent.getBooleanExtra(FollowWidget.EXTRA_FOLLOW, false),
+                intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, 0));
     }
 
     static final class Factory implements RemoteViewsFactory {
         private final Context ctx;
+        private final boolean follow;
+        private final int widgetId;
         private List<Store.Row> rows = new ArrayList<>();
 
-        Factory(Context ctx) {
+        Factory(Context ctx, boolean follow, int widgetId) {
             this.ctx = ctx;
+            this.follow = follow;
+            this.widgetId = widgetId;
         }
 
         @Override public void onCreate() {}
 
         @Override
         public void onDataSetChanged() {
-            rows = Store.rows(Store.load(ctx), ctx);
+            rows = follow ? Follow.rows(ctx, FollowWidget.mode(ctx, widgetId), FollowWidget.group(ctx, widgetId))
+                    : Store.rows(Store.load(ctx), ctx);
         }
 
         @Override public void onDestroy() { rows.clear(); }

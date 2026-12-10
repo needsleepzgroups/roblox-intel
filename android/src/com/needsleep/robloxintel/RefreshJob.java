@@ -20,7 +20,14 @@ public class RefreshJob extends JobService {
             } catch (Exception e) {
                 retry = true;
             }
+            try {
+                Alerts.follow(getApplicationContext(), Follow.refresh(getApplicationContext()));
+            } catch (Exception e) {
+                retry = true;
+            }
             IntelWidget.render(getApplicationContext(), false);
+            FollowWidget.render(getApplicationContext());
+            Updater.background(getApplicationContext());
             jobFinished(params, retry);
         }).start();
         return true;

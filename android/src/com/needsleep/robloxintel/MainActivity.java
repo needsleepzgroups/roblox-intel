@@ -40,8 +40,12 @@ import java.util.Map;
 
 /** Full app: overview, game explorer with detail pages, live lookup, genres, news/issues, settings. */
 public class MainActivity extends Activity {
-    private static final String[] TABS = {"ภาพรวม", "เกม", "แนวเกม", "ข่าว", "ตั้งค่า"};
-    private static final String[] TAB_ICONS = {"📊", "🎮", "🧩", "📰", "⚙️"};
+    private static final String[] TABS = {"ภาพรวม", "เกม", "ติดตาม", "แนวเกม", "ข่าว", "ตั้งค่า"};
+    private static final String[] TAB_ICONS = {"📊", "🎮", "⭐", "🧩", "📰", "⚙️"};
+    static final int TAB_FOLLOW = 2, TAB_SETTINGS = 5;
+    private static final String[] FOLLOW_CHIPS = {"ทั้งหมด", "🏠 กลุ่มของฉัน", "👥 กลุ่ม", "🎮 แมพ", "⚡ ความเคลื่อนไหว", "🔥 กระแส"};
+    private static final int[] FOLLOW_MODES = {Follow.M_ALL, Follow.M_MINE, Follow.M_GROUPS, Follow.M_GAMES, Follow.M_MOVES, Follow.M_TRENDS};
+    static volatile boolean visible;
     private static final String[] SORTS = {"มาแรง", "คนเล่น", "% 24ชม.", "% 6ชม.", "คาดการณ์", "ใหม่สุด", "เรตติ้ง", "อัปเดตล่าสุด", "รายได้"};
 
     JSONObject app;
@@ -61,6 +65,10 @@ public class MainActivity extends Activity {
     private int filter = 0; // 0 all, 1 watchlist, 2 new
     private int newsMode = 0;
     private String newsTheme = null;
+    private int followMode = 0;
+    private boolean followBusy;
+    private static long followTried;   // last attempt, so a failing refresh is not retried on every redraw
+    private String followQuery = "";
 
     @Override
     protected void onCreate(Bundle state) {
@@ -84,6 +92,57 @@ public class MainActivity extends Activity {
         Alerts.channel(this);
         setData(AppStore.load(this));
         refresh(false);
+        if (state == null) handleLink(getIntent());   // a restored activity already shows where the link led
+        if (Updater.due(this, 1)) {
+            new Thread(() -> {
+                try {
+                    Updater.check(getApplicationContext());
+                    runOnUiThread(() -> { if (!isFinishing() && lookupView == null && (tab == 0 || tab == TAB_SETTINGS)) show(); });
+                } catch (Exception ignored) {
+                    // offline: try again next launch
+                }
+            }).start();
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleLink(intent);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        visible = true;
+    }
+
+    @Override
+    protected void onPause() {
+        visible = false;
+        super.onPause();
+    }
+
+    /** intel://game/<universe>, intel://group/<id>, intel://follow, intel://update */
+    private void handleLink(Intent i) {
+        Uri u = i != null ? i.getData() : null;
+        if (u == null || !"intel".equals(u.getScheme())) return;
+        openLink(u.toString());
+        i.setData(null);
+    }
+
+    void openLink(String url) {
+        if (url == null) return;
+        try {
+            if (url.startsWith("intel://game/")) Lookup.deep(this, Long.parseLong(url.substring(13)));
+            else if (url.startsWith("intel://group/")) Groups.deep(this, Long.parseLong(url.substring(14)));
+            else if (url.startsWith("intel://follow")) { lookupView = null; detail = null; tab = TAB_FOLLOW; show(); }
+            else if (url.startsWith("intel://update")) { lookupView = null; detail = null; tab = TAB_SETTINGS; show(); }
+            else open(url);
+        } catch (NumberFormatException e) {
+            toast("ลิงก์ไม่ถูกต้อง");
+        }
     }
 
     @Override
@@ -145,6 +204,12 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 err = e.getMessage();
             }
+            try {
+                Alerts.follow(getApplicationContext(), Follow.refresh(getApplicationContext()));
+            } catch (Exception ignored) {
+                // follow snapshot stays as it was
+            }
+            FollowWidget.render(getApplicationContext());
             IntelWidget.render(getApplicationContext(), false);
             IntelWidget.schedule(getApplicationContext());
             final String fe = err;
@@ -244,9 +309,10 @@ public class MainActivity extends Activity {
         if (detail != null) { content.addView(detailView(detail)); return; }
         switch (tab) {
             case 1: content.addView(gamesView()); break;
-            case 2: content.addView(scroll(genresView())); break;
-            case 3: content.addView(scroll(newsView())); break;
-            case 4: content.addView(scroll(settingsView())); break;
+            case TAB_FOLLOW: content.addView(scroll(followView())); break;
+            case 3: content.addView(scroll(genresView())); break;
+            case 4: content.addView(scroll(newsView())); break;
+            case TAB_SETTINGS: content.addView(scroll(settingsView())); break;
             default: content.addView(scroll(overviewView()));
         }
     }
@@ -273,6 +339,16 @@ public class MainActivity extends Activity {
 
     private View overviewView() {
         LinearLayout p = page();
+        JSONObject upd = Updater.available(this);
+        if (upd != null) {
+            LinearLayout b = Ui.card(this);
+            b.setBackground(Ui.round(0xFF0E2A2E, 18, Ui.ACCENT, this));
+            b.addView(Ui.text(this, "🆕 มีเวอร์ชันใหม่ " + upd.optString("name") + " · แตะเพื่ออัปเดต", 14.5f, Ui.ACCENT, true));
+            String notes = Updater.notes(upd);
+            if (!notes.isEmpty()) b.addView(Ui.text(this, notes, 12, Ui.MUTED, false), Ui.matchWrap(this, 4));
+            b.setOnClickListener(v -> updateNow());
+            p.addView(b, Ui.matchWrap(this, 6));
+        }
         if (app.optBoolean("outage")) {
             TextView o = Ui.text(this, "⚠️ ช่วงนี้มีรายงานระบบ Roblox ล่ม/ผิดปกติใน DevForum — ตัวเลขผู้เล่นอาจแกว่ง", 13, Ui.WARN, false);
             o.setBackground(Ui.round(0x24F5A524, 14, 0, this));
@@ -703,6 +779,17 @@ public class MainActivity extends Activity {
         apply.run();
         search.addTextChangedListener(new QueryWatcher(this, apply));
         return p;
+    }
+
+    /** TextWatcher that hands the trimmed text to a callback (named class: d8 here rejects anonymous ones). */
+    static final class TextSink implements TextWatcher {
+        private final java.util.function.Consumer<String> sink;
+
+        TextSink(java.util.function.Consumer<String> sink) { this.sink = sink; }
+
+        @Override public void beforeTextChanged(CharSequence s, int x, int y, int z) {}
+        @Override public void onTextChanged(CharSequence s, int x, int y, int z) {}
+        @Override public void afterTextChanged(Editable e) { sink.accept(e.toString().trim()); }
     }
 
     static final class QueryWatcher implements TextWatcher {
@@ -1157,10 +1244,275 @@ public class MainActivity extends Activity {
         });
     }
 
-    // ------------------------------------------------------------------ settings
+    // ------------------------------------------------------------------ follow tab
 
+    /** Refreshes followed games / groups in the background, then redraws the follow tab and widget. */
+    void refreshFollow() {
+        if (followBusy) return;
+        followBusy = true;
+        followTried = System.currentTimeMillis();
+        if (tab == TAB_FOLLOW && lookupView == null) updateSubtitle("กำลังอัปเดตรายการติดตาม…");
+        new Thread(() -> {
+            String err = null;
+            try {
+                Alerts.follow(getApplicationContext(), Follow.refresh(getApplicationContext()));
+            } catch (Exception e) {
+                err = e.getMessage();
+            }
+            FollowWidget.render(getApplicationContext());
+            final String fe = err;
+            runOnUiThread(() -> {
+                followBusy = false;
+                if (isFinishing()) return;
+                updateSubtitle(null);
+                if (fe != null && tab == TAB_FOLLOW) toast("อัปเดตรายการติดตามไม่ครบ: " + fe);
+                if (tab == TAB_FOLLOW && lookupView == null && detail == null) show();
+            });
+        }).start();
+    }
+
+    private View followView() {
+        LinearLayout p = page();
+        int total = Follow.count(this);
+        long age0 = Follow.ageMinutes(this);
+        if (total > 0 && !followBusy && (age0 < 0 || age0 > 15) && System.currentTimeMillis() - followTried > 5 * 60_000L) refreshFollow();
+
+        EditText q = new EditText(this);
+        q.setHint("🔍 ชื่อกลุ่ม / ชื่อแมพ / ลิงก์กลุ่มหรือเกม");
+        q.setHintTextColor(Ui.DIM);
+        q.setTextColor(Ui.TEXT);
+        q.setTextSize(14);
+        q.setSingleLine(true);
+        q.setBackground(Ui.round(Ui.CARD2, 14, Ui.STROKE, this));
+        q.setPadding(dp(14), dp(10), dp(14), dp(10));
+        q.setText(followQuery);
+        q.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        q.addTextChangedListener(new TextSink(s -> followQuery = s));
+        q.setOnEditorActionListener((v, id, ev) -> { Groups.search(this, followQuery); return true; });
+        p.addView(q, Ui.matchWrap(this, 4));
+        LinearLayout sb = Ui.row(this);
+        sb.addView(button("👥 หากลุ่ม", v -> Groups.search(this, followQuery)), Ui.weight(1));
+        sb.addView(new View(this), new LinearLayout.LayoutParams(dp(6), 1));
+        sb.addView(button("🎮 หาแมพ", v -> Lookup.search(this, followQuery)), Ui.weight(1));
+        p.addView(sb, Ui.matchWrap(this, 8));
+
+        LinearLayout chips = Ui.row(this);
+        for (int i = 0; i < FOLLOW_CHIPS.length; i++) {
+            final int idx = i;
+            chips.addView(Ui.chip(this, FOLLOW_CHIPS[i], followMode == i, v -> { followMode = idx; show(); }));
+        }
+        p.addView(Ui.chips(this, chips), Ui.matchWrap(this, 12));
+
+        long age = Follow.ageMinutes(this);
+        LinearLayout st = Ui.row(this);
+        st.addView(Ui.text(this, total + " รายการที่ติดตาม · " + (followBusy ? "กำลังอัปเดต…" : (age < 0 ? "ยังไม่เคยอัปเดต" : "อัปเดต " + Ui.hours(age / 60.0) + "ก่อน"))
+                + "\nแตะ = ดูละเอียด · กดค้าง = ปักหมุด/เลิกติดตาม", 11.5f, Ui.DIM, false), Ui.weight(1));
+        TextView rf = Ui.text(this, "⟳ อัปเดต", 13, Ui.ACCENT, true);
+        rf.setPadding(dp(10), dp(6), 0, dp(6));
+        rf.setOnClickListener(v -> refreshFollow());
+        st.addView(rf);
+        p.addView(st, Ui.matchWrap(this, 8));
+
+        int mode = FOLLOW_MODES[followMode];
+        List<Store.Row> rows = Follow.rows(this, mode, 0);
+        if (rows.isEmpty() || (total == 0 && mode != Follow.M_TRENDS)) {
+            LinearLayout e = Ui.card(this);
+            e.addView(Ui.text(this, total == 0 ? "ยังไม่ได้ติดตามอะไร" : (followBusy ? "กำลังดึงข้อมูลครั้งแรก…" : "ยังไม่มีข้อมูลในมุมมองนี้"), 16, Ui.TEXT, true));
+            e.addView(Ui.text(this, "• หากลุ่ม: พิมพ์ชื่อกลุ่มหรือวางลิงก์ roblox.com/communities/… แล้วกด 👥 หากลุ่ม → ★\n"
+                    + "• หาแมพ: พิมพ์ชื่อแมพแล้วกด 🎮 หาแมพ → เปิดแมพ → ☆ ติดตาม (หรือกดค้างที่เกมในแท็บเกม)\n"
+                    + "• กลุ่มของพี่: ใส่ชื่อผู้ใช้ Roblox ด้านล่าง แล้วกด 🏠 ที่กลุ่มของตัวเอง\n"
+                    + "• วิดเจ็ต: กดค้างหน้าโฮม › วิดเจ็ต › Roblox Intel › ติดตาม แล้วเลือกมุมมอง", 12.5f, Ui.MUTED, false), Ui.matchWrap(this, 8));
+            p.addView(e, Ui.matchWrap(this, 4));
+        } else {
+            LinearLayout list = Ui.card(this);
+            boolean firstRow = true;
+            for (Store.Row r : rows) {
+                if (r.section()) {
+                    TextView s = Ui.text(this, r.title + (r.right.isEmpty() ? "" : "   ·   " + r.right), 14, Ui.TEXT, true);
+                    s.setPadding(0, firstRow ? 0 : dp(16), 0, dp(4));
+                    list.addView(s);
+                } else {
+                    list.addView(rowView(r));
+                }
+                firstRow = false;
+            }
+            p.addView(list, Ui.matchWrap(this, 4));
+        }
+
+        p.addView(Ui.sectionTitle(this, "🏠 กลุ่มของฉัน (จากชื่อผู้ใช้ Roblox)", null));
+        LinearLayout me = Ui.card(this);
+        me.addView(Ui.text(this, "ใส่ชื่อผู้ใช้ Roblox ของพี่ เพื่อดึงกลุ่มทั้งหมดที่อยู่ แล้วกด 🏠 ที่กลุ่มที่เป็นของเรา · ใช้แค่ข้อมูลสาธารณะ ไม่ต้องล็อกอิน",
+                12, Ui.MUTED, false));
+        LinearLayout ur = Ui.row(this);
+        EditText user = new EditText(this);
+        user.setHint("ชื่อผู้ใช้ Roblox");
+        user.setHintTextColor(Ui.DIM);
+        user.setTextColor(Ui.TEXT);
+        user.setTextSize(14);
+        user.setSingleLine(true);
+        user.setText(Prefs.str(this, Follow.USER));
+        user.setBackground(Ui.round(Ui.CARD2, 14, Ui.STROKE, this));
+        user.setPadding(dp(12), dp(9), dp(12), dp(9));
+        ur.addView(user, Ui.weight(1));
+        LinearLayout.LayoutParams bl = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bl.leftMargin = dp(6);
+        ur.addView(button("ดึงกลุ่ม", v -> Groups.mine(this, user.getText().toString())), bl);
+        me.addView(ur, Ui.matchWrap(this, 8));
+        p.addView(me);
+        return p;
+    }
+
+    /** Native version of a widget row (same data as the follow widget). */
+    private View rowView(Store.Row r) {
+        LinearLayout row = Ui.row(this);
+        row.setPadding(0, dp(8), 0, dp(8));
+        if (r.type == Store.ITEM) {
+            row.setGravity(Gravity.TOP);
+            LinearLayout mid = Ui.col(this);
+            mid.addView(Ui.text(this, r.title, 13.5f, Ui.TEXT, false));
+            if (!r.sub.isEmpty()) mid.addView(Ui.text(this, r.sub, 11.5f, Ui.MUTED, false));
+            row.addView(mid, Ui.weight(1));
+            if (!r.pill.isEmpty()) row.addView(Ui.pill(this, r.pill, Ui.MUTED));
+        } else {
+            if (!r.rank.isEmpty()) row.addView(Ui.text(this, r.rank, 12, Ui.DIM, true), new LinearLayout.LayoutParams(dp(24), ViewGroup.LayoutParams.WRAP_CONTENT));
+            LinearLayout mid = Ui.col(this);
+            TextView n = Ui.text(this, r.title, 14.5f, Ui.TEXT, true);
+            n.setSingleLine(true);
+            n.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            mid.addView(n);
+            for (String s : new String[]{r.sub, r.sub2}) {
+                if (s.isEmpty()) continue;
+                TextView x = Ui.text(this, s, 11.5f, s == r.sub ? Ui.MUTED : 0xFFAEB6C8, false);
+                x.setSingleLine(true);
+                x.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                mid.addView(x);
+            }
+            row.addView(mid, Ui.weight(1));
+            if (r.series != null && r.series.length >= 2) {
+                float dens = Math.min(getResources().getDisplayMetrics().density, 2.5f);
+                ImageView sp = new ImageView(this);
+                sp.setScaleType(ImageView.ScaleType.FIT_XY);
+                sp.setImageBitmap(Charts.spark(r.series, r.forecast, Math.round(56 * dens), Math.round(26 * dens), dens, r.forecast != null ? 0.28f : 0f, false));
+                LinearLayout.LayoutParams spl = new LinearLayout.LayoutParams(dp(56), dp(26));
+                spl.leftMargin = dp(6);
+                row.addView(sp, spl);
+            }
+            LinearLayout right = Ui.col(this);
+            right.setGravity(Gravity.END);
+            right.addView(Ui.text(this, r.right, 14.5f, 0xFFFFFFFF, true));
+            int col = r.pillStyle == Store.P_UP ? Ui.UP : (r.pillStyle == Store.P_DOWN ? Ui.DOWN : (r.pillStyle == Store.P_WARN ? Ui.WARN : Ui.MUTED));
+            if (!r.pill.isEmpty()) right.addView(Ui.pill(this, r.pill, col));
+            row.addView(right, new LinearLayout.LayoutParams(dp(72), ViewGroup.LayoutParams.WRAP_CONTENT));
+            if (r.url != null) row.setOnLongClickListener(v -> { followMenu(r); return true; });
+        }
+        if (r.url != null) row.setOnClickListener(v -> openLink(r.url));
+        return row;
+    }
+
+    private void followMenu(Store.Row r) {
+        boolean group = r.url.startsWith("intel://group/");
+        long id;
+        try {
+            id = Long.parseLong(r.url.substring(r.url.lastIndexOf('/') + 1));
+        } catch (NumberFormatException e) {
+            return;
+        }
+        String pinKey = (group ? "G" : "g") + id;
+        boolean followed = group ? Follow.followsGroup(this, id) : Prefs.watching(this, id);
+        List<String> items = new ArrayList<>();
+        List<Runnable> acts = new ArrayList<>();
+        items.add(Follow.pinned(this, pinKey) ? "📌 เลิกปักหมุด" : "📌 ปักหมุดไว้บนสุด");
+        acts.add(() -> {
+            boolean on = Follow.togglePin(this, pinKey);
+            if (on && !followed) { if (group) Follow.toggleGroup(this, id); else Prefs.toggleWatch(this, id); }
+        });
+        if (group) {
+            items.add(Follow.isMine(this, id) ? "⌂ ไม่ใช่กลุ่มของฉัน" : "🏠 ทำเป็นกลุ่มของฉัน");
+            acts.add(() -> Follow.toggleMine(this, id));
+        }
+        items.add(followed ? "✕ เลิกติดตาม" : "★ ติดตาม");
+        acts.add(() -> { if (group) Follow.toggleGroup(this, id); else Prefs.toggleWatch(this, id); });
+        items.add(group ? "👥 เปิดหน้ากลุ่ม" : "🎮 เปิดหน้าแมพ");
+        acts.add(() -> openLink(r.url));
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(r.title)
+                .setItems(items.toArray(new String[0]), (d, which) -> {
+                    acts.get(which).run();
+                    if (which < items.size() - 1) { FollowWidget.render(getApplicationContext()); refreshFollow(); show(); }
+                })
+                .show();
+    }
+
+    // ------------------------------------------------------------------ app update
+
+    void updateNow() {
+        if (!Updater.canInstall(this)) {
+            toast("อนุญาตให้ Roblox Intel ติดตั้งอัปเดตก่อน แล้วกดอัปเดตอีกครั้ง");
+            try {
+                startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+            } catch (Exception e) {
+                toast("เปิดหน้าตั้งค่าไม่ได้");
+            }
+            return;
+        }
+        toast("กำลังดาวน์โหลดอัปเดต…");
+        new Thread(() -> {
+            String msg;
+            try {
+                msg = Updater.updateNow(getApplicationContext(), true);
+            } catch (Exception e) {
+                msg = "อัปเดตไม่สำเร็จ: " + e.getMessage();
+            }
+            final String m = msg;
+            runOnUiThread(() -> { toast(m); if (!isFinishing() && tab == TAB_SETTINGS && lookupView == null) show(); });
+        }).start();
+    }
+
+    private View updateCard() {
+        LinearLayout u = Ui.card(this);
+        JSONObject latest = Updater.cached(this);
+        JSONObject avail = Updater.available(this);
+        u.addView(Ui.text(this, "เวอร์ชันนี้ " + version() + (latest != null ? " · ล่าสุด " + latest.optString("name") + " (" + latest.optString("date") + ")" : ""),
+                14, Ui.TEXT, true));
+        long checked = Updater.checkedAt(this);
+        u.addView(Ui.text(this, avail != null ? "🆕 มีเวอร์ชันใหม่พร้อมติดตั้ง" : (checked > 0 ? "✓ ใช้เวอร์ชันล่าสุดอยู่ · ตรวจล่าสุด " + Follow.fmtTime(checked) : "ยังไม่เคยตรวจสอบ"),
+                12.5f, avail != null ? Ui.ACCENT : Ui.MUTED, avail != null), Ui.matchWrap(this, 4));
+        if (avail != null) {
+            String notes = Updater.notes(avail);
+            if (!notes.isEmpty()) u.addView(Ui.text(this, notes, 12, Ui.MUTED, false), Ui.matchWrap(this, 6));
+        }
+        String err = Prefs.str(this, Updater.ERR);
+        if (!err.isEmpty()) u.addView(Ui.text(this, "⚠ ครั้งล่าสุด: " + err, 12, Ui.WARN, false), Ui.matchWrap(this, 6));
+        LinearLayout b = Ui.row(this);
+        b.addView(button(avail != null ? "⬇ อัปเดตเป็น " + avail.optString("name") : "ตรวจสอบอัปเดต", v -> {
+            if (Updater.available(this) != null) { updateNow(); return; }
+            toast("กำลังตรวจสอบ…");
+            new Thread(() -> {
+                String m;
+                try {
+                    JSONObject x = Updater.check(getApplicationContext());
+                    m = x.optLong("code") > Updater.installed(this) ? "มีเวอร์ชันใหม่ " + x.optString("name") : "ใช้เวอร์ชันล่าสุดอยู่แล้ว";
+                } catch (Exception e) {
+                    m = "ตรวจสอบไม่สำเร็จ: " + e.getMessage();
+                }
+                final String fm = m;
+                runOnUiThread(() -> { toast(fm); if (!isFinishing() && tab == TAB_SETTINGS && lookupView == null) show(); });
+            }).start();
+        }), Ui.weight(1));
+        u.addView(b, Ui.matchWrap(this, 10));
+        u.addView(toggle("ติดตั้งเวอร์ชันใหม่อัตโนมัติ", Updater.AUTO, false), Ui.matchWrap(this, 10));
+        boolean can = Updater.canInstall(this);
+        u.addView(Ui.text(this, can
+                ? "แอปเช็กทุก 6 ชม. ตอนดึงข้อมูลเบื้องหลัง · ไฟล์ตรวจ SHA-256 และลายเซ็นเดียวกับแอปนี้เท่านั้น · Android จะถามยืนยันครั้งแรก ครั้งต่อไปติดตั้งเองได้"
+                : "⚠ ยังไม่ได้อนุญาตให้แอปนี้ติดตั้งอัปเดต · กดปุ่มอัปเดตแล้วเปิดสวิตช์ \"อนุญาตจากแหล่งที่มานี้\"", 11.5f, can ? Ui.DIM : Ui.WARN, false), Ui.matchWrap(this, 8));
+        return u;
+    }
+
+    // ------------------------------------------------------------------ settings
     private View settingsView() {
         LinearLayout p = page();
+        p.addView(Ui.sectionTitle(this, "🆕 อัปเดตแอป", null));
+        p.addView(updateCard());
         p.addView(Ui.sectionTitle(this, "🔔 การแจ้งเตือน", null));
         LinearLayout n = Ui.card(this);
         n.addView(toggle("เกมใน Watchlist ขึ้น/ลงแรง", Prefs.ALERTS, true));
@@ -1172,6 +1524,8 @@ public class MainActivity extends Activity {
         n.addView(Ui.chips(this, th), Ui.matchWrap(this, 8));
         n.addView(toggle("ปัญหา dev ระดับรุนแรง 🔴", Prefs.ALERT_ISSUES, true), Ui.matchWrap(this, 10));
         n.addView(toggle("มุมมอง AI ใหม่", Prefs.ALERT_AI, true), Ui.matchWrap(this, 6));
+        n.addView(toggle("ความเคลื่อนไหวของสิ่งที่ติดตาม (แมพใหม่ คนเล่นขึ้น/ลง สมาชิก)", Alerts.ALERTS_FOLLOW, true), Ui.matchWrap(this, 6));
+        n.addView(toggle("แจ้งทุกครั้งที่แมพที่ติดตามอัปเดตเกม", Alerts.ALERTS_FOLLOW_UPD, true), Ui.matchWrap(this, 6));
         n.addView(button("ทดสอบแจ้งเตือน", v -> {
             askNotificationPermission();
             Alerts.post(this, 999, "✅ Roblox Intel", "การแจ้งเตือนใช้งานได้", null);

@@ -25,7 +25,7 @@ final class Prefs {
     }
 
     static boolean on(Context c, String key) {
-        return sp(c).getBoolean(key, !ALERT_AI.equals(key));
+        return sp(c).getBoolean(key, !ALERT_AI.equals(key) && !"alert_follow_upd".equals(key));
     }
 
     static void set(Context c, String key, boolean v) {

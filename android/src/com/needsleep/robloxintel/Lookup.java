@@ -76,13 +76,18 @@ final class Lookup {
 
     // ------------------------------------------------------------------ search
 
-    private static final Pattern PLACE = Pattern.compile("(?:games/|placeId=|^)(\\d{5,})");
+    private static final Pattern PLACE = Pattern.compile("(?:games/|placeId=|^)(\\d{5,18})");
 
     /** Search every public experience, or open one directly from a link / place id. */
     static void search(MainActivity a, String query) {
         String q = query == null ? "" : query.trim();
         if (q.isEmpty()) {
             a.toast("พิมพ์ชื่อเกม หรือวางลิงก์เกม Roblox ก่อน");
+            return;
+        }
+        Matcher gm = Groups.LINK.matcher(q);
+        if (gm.find()) {
+            Groups.deep(a, Long.parseLong(gm.group(1)));
             return;
         }
         Matcher m = PLACE.matcher(q);
@@ -279,8 +284,8 @@ final class Lookup {
         star.setOnClickListener(v -> {
             boolean on = Prefs.toggleWatch(a, uni);
             star.setText(on ? "★ ติดตามอยู่" : "☆ ติดตาม");
-            a.toast(on ? "เพิ่มใน Watchlist (แจ้งเตือนเมื่อเกมนี้ติดชาร์ตและขยับแรง)" : "เอาออกจาก Watchlist");
-            if (on) a.askNotificationPermission();
+            a.toast(on ? "★ ติดตามแล้ว · ดูได้ที่แท็บติดตาม และแจ้งเตือนเมื่อขยับแรง" : "เลิกติดตามแล้ว");
+            if (on) { a.askNotificationPermission(); a.refreshFollow(); }
         });
         btns.addView(star, Ui.weight(1));
         btns.addView(new View(a), new LinearLayout.LayoutParams(a.dp(6), 1));
@@ -291,6 +296,11 @@ final class Lookup {
                 p.addView(a.button("📈 ดูกราฟย้อนหลังและพยากรณ์ (เกมนี้ติดชาร์ต)", v -> a.openDetail(t)), Ui.matchWrap(a, 8));
                 break;
             }
+        }
+        JSONObject cg = g.optJSONObject("creator");
+        if (cg != null && "Group".equals(cg.optString("type"))) {
+            long gid = cg.optLong("id");
+            p.addView(a.button("👥 ดูกลุ่ม " + cg.optString("name") + " · แมพทั้งหมดและรายได้รวม", v -> Groups.deep(a, gid)), Ui.matchWrap(a, 8));
         }
 
         // --- core stats
@@ -483,6 +493,14 @@ final class Lookup {
             {"Roleplay & Avatar Sim", "0.9"}, {"Sports & Racing", "0.9"}, {"Party & Casual", "0.75"}, {"Obby & Platformer", "0.7"},
             {"Puzzle", "0.7"}, {"Entertainment", "0.6"}, {"Utility & Other", "0.5"}, {"Education", "0.4"}};
 
+    /** Monetization weight of a genre relative to the market average (shared with Follow). */
+    static double genreWeight(String genre) {
+        double m = 0.9;
+        for (String[] x : GENRE) if (x[0].equals(genre)) m = Double.parseDouble(x[1]);
+        if ("Action".equals(genre) || "Adventure".equals(genre) || "Shooter".equals(genre)) m = 1.0;
+        return m;
+    }
+
     private static View moneyCard(MainActivity a, JSONObject g, long playing, List<Integer> prices, long up, long dn,
                                   double ageD, JSONObject tracked) {
         JSONObject fx = a.app != null ? a.app.optJSONObject("fx") : null;
@@ -496,10 +514,7 @@ final class Lookup {
             mid = tracked.optJSONArray("rev").optDouble(1);
             why.add("ใช้ค่าเฉลี่ยผู้เล่นจากกราฟที่เก็บไว้ + อันดับ Top Earning");
         } else {
-            String genre = g.optString("genre_l1", g.optString("genre"));
-            m = 0.9;
-            for (String[] x : GENRE) if (x[0].equals(genre)) m = Double.parseDouble(x[1]);
-            if (genre.equals("Action") || genre.equals("Adventure") || genre.equals("Shooter")) m = 1.0;
+            m = genreWeight(g.optString("genre_l1", g.optString("genre")));
             if (prices.isEmpty()) { m *= 0.6; why.add("ไม่มี Game Pass ขาย"); }
             else if (prices.size() >= 10 || prices.get(prices.size() - 1) >= 2000) { m *= 1.3; why.add(prices.size() + " Game Pass"); }
             if (!g.isNull("price") && g.optInt("price") > 0) { m *= 1.5; why.add("เสียเงินเข้า " + g.optInt("price") + " R$"); }
