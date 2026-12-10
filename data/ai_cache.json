@@ -40,13 +40,14 @@
    "id": "liquid/lfm-3-1.7b:free",
    "added": "2026-12-10T16:09:11+00:00",
    "ctx": 262144,
-   "tries": 1,
-   "last_try": "2026-12-10T16:17:37+00:00",
+   "tries": 2,
+   "last_try": "2026-12-10T19:26:53+00:00",
    "ok": 1,
    "q_sum": 1.0,
    "lat_sum": 23.2,
    "last_ok": "2026-12-10T16:17:37+00:00",
-   "err": ""
+   "err": "ValueError: JSON ใช้ไม่ได้ (finish=length, 0 ตัวอักษร: )",
+   "last_fail": "2026-12-10T19:26:53+00:00"
   },
   "nvidia/nemotron-3.5-super-vl:free": {
    "id": "nvidia/nemotron-3.5-super-vl:free",
@@ -60,7 +61,11 @@
   "nvidia/nemotron-3.5-lightning:free": {
    "id": "nvidia/nemotron-3.5-lightning:free",
    "added": "2026-12-10T16:09:11+00:00",
-   "ctx": 1000000
+   "ctx": 1000000,
+   "tries": 1,
+   "last_try": "2026-12-10T19:26:53+00:00",
+   "last_fail": "2026-12-10T19:26:53+00:00",
+   "err": "ValueError: JSON ใช้ไม่ได้ (finish=length, 0 ตัวอักษร: )"
   },
   "nvidia/nemotron-3-ultra-550b-a55b:free": {
    "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
@@ -74,7 +79,14 @@
   "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": {
    "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
    "added": "2026-12-10T16:09:11+00:00",
-   "ctx": 256000
+   "ctx": 256000,
+   "tries": 1,
+   "last_try": "2026-12-10T19:26:53+00:00",
+   "ok": 1,
+   "q_sum": 1.0,
+   "lat_sum": 30.0,
+   "last_ok": "2026-12-10T19:26:53+00:00",
+   "err": ""
   },
   "google/gemma-4-26b-a4b-it:free": {
    "id": "google/gemma-4-26b-a4b-it:free",
@@ -96,45 +108,45 @@
   }
  },
  "day": "2026-12-10",
- "calls": 9,
- "at": "2026-12-10T16:17:37+00:00",
+ "calls": 12,
+ "at": "2026-12-10T19:26:53+00:00",
  "ai": {
-  "summary": "ตลาดเกม Roblox มีผู้เล่นรวมประมาณ 9.1 ล้านคน ปัจจุบันสถานการณ์เป็นปกติ",
-  "outlook": "ใน 24-72 ชม. แนว Simulation จะเติบโตเพราะเกมใหม่ 75/288 มี Rating สูง และควรอัปเดตบ่อย",
+  "summary": "ตลาด Roblox มีผู้เล่นรวม 8.3M คน, อุณหภูมิปกติ, แนว Survival กำลังร้อนแรง",
+  "outlook": "คาดว่าจะเห็นการเติบโตต่อเนื่องของเกมใหม่ในแนว Survival 24-72 ชม. เนื่องจากอัปเดตบ่อยและอุปกรณ์ใหม่",
   "movers": [
    {
-    "name": "Road to Area 51",
-    "why": "เกมใหม่ 25 วันแนว Adventure Rating 94% ทำให้ขึ้น"
+    "name": "Clean a Pool",
+    "why": "อัปเดตล่าสุดและคาดการณ์เติบโต 119% สูงสุด"
    },
    {
-    "name": "Build an AI",
-    "why": "เกมใหม่ 26 วันแนว Simulation Rating 88% ขึ้น"
+    "name": "Skip School",
+    "why": "แนว Survival ใหม่ 17 วันพร้อมการคาดการณ์ +158%"
    },
    {
-    "name": "Survive the Liminal Train",
-    "why": "เกมใหม่ 22 วันแนว Party & Casual Rating 94% ขึ้น"
+    "name": "Be a Sniper",
+    "why": "Shooter เกมใหม่ 25 วันและคาดการณ์ +66%"
    },
    {
-    "name": "Burn Every Pixel",
-    "why": "เกมใหม่ 24 วันแนว Simulation Rating 93% ขึ้น"
+    "name": "Snipe For Animals",
+    "why": "Simulation ใหม่ 26 วันและมีอัตรา 96% สูง"
    }
   ],
   "news": {
-   "0": "Introducing Spawn Effects – เพิ่มช่องทางขายภายใน 2 วัน ดูว่าเพิ่มรายได้ได้ไหม",
-   "1": "[Studio Beta] UIBlur – เบต้าเครื่องมือให้คู่แข่งลองก่อน 19 ชม.",
-   "2": "Atmosphere Fog Can Start Away From Camera – อัปเดตด้าน Engine ให้ฟองอากาศทำงานนอกแคมเมอร์ 18 ชม.",
-   "3": "[Studio Beta] High-Fidelity Motion – เบต้า motion character move 42 ชม. เพิ่มความสมจริง"
+   "0": "Spawn Effects ใหม่ 2 วันอาจเพิ่มช่องทางขายโดยตรง",
+   "1": "UIBlur beta 22ชม. ให้ทดลองก่อนคู่แข่ง",
+   "2": "Fog เริ่มจากไกลจากกล้อง ช่วยเพิ่มประสิทธิภาพ",
+   "3": "High‑Fidelity Motion beta 45ชม. ทดลองการเคลื่อนไหวตัวละคร"
   },
   "trends": [
-   "แนว Simulation ร้อนสุด ด้วยเกมใหม่ 75 จาก 288 มี Rating สูง",
-   "แนว Survival ยังไม่มีตลาด แต่เกมใหม่สามารถแทรกได้",
-   "เกมอายุไม่ถึงเดือนเข้ามามาก 92 เกม ตลาดยังเปิดรับเกมใหม่"
+   "Simulation 29% share กับ 76 เกมใหม่ ทำให้เป็นแนวที่เติบโตเร็วที่สุด",
+   "Survival 12% share มีเกมใหม่ 26 ใน 72 รายการ แสดงแนวร้อนแรง",
+   "Ragdoll จาก hot word บ่งบอกความนิยมเรื่องฟิสิกส์และภาพแบบรางแดง"
   ],
   "watch": [
-   "ติดตามปัญหาการแบน/มอดเดอเรชัน (11 กระทู้) ซึ่งเป็นปัญหาใหญ่",
-   "วางแผนเกมแนว Survival ใหม่สำหรับช่วงที่ตลาดยังไม่มีเกมอันดับ 1",
-   "รักษาอัปเดตทุก 5 ชม. เพื่อลดการลดลงของผู้เล่น"
+   "ระบบแบน/มอดเดอเรชัน 10 กระทู้ ควรตรวจสอบและแก้ไขเร็ว",
+   "อัปเดตเกมบ่อยทุก 6ชม. ทำให้ dev ต้องทำ patch บ่อย",
+   "ลองใช้ Spawn Effects กับ UIBlur เพื่อเพิ่มรายได้และประสบการณ์"
   ],
-  "model": "liquid/lfm-3-1.7b:free"
+  "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
  }
 }
