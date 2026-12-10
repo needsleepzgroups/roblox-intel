@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- tilted square (game tile) -->
+    <path
+        android:fillColor="#F4F5F8"
+        android:pathData="M40,30 L78,40 L68,78 L30,68 Z" />
+    <path
+        android:fillColor="#2A2D34"
+        android:pathData="M50,47 L60,50 L57,60 L47,57 Z" />
+    <!-- rising line -->
+    <path
+        android:strokeColor="#00F0FF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M28,84 L44,74 L56,79 L80,60" />
+    <path
+        android:fillColor="#FF0055"
+        android:pathData="M80,60 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+</vector>
