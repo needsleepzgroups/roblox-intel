@@ -2,7 +2,7 @@ name: analyze
 
 on:
   schedule:
-    - cron: "17 */2 * * *"   # every 2 hours
+    - cron: "17 * * * *"   # hourly
   workflow_dispatch:
 
 permissions:

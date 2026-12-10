@@ -7,7 +7,7 @@ No external AI API: statistics, momentum z-scores and keyword heuristics produce
 - `analyzer/fetch.py` pulls DevForum (Announcements, News & Alerts, Release Notes, Bug Reports, Help) and Roblox explore sorts + game details/votes.
 - `analyzer/analyze.py` scores news impact, groups developer issues, computes game momentum (24h/6h growth vs history, newness, rating, chart rank), genre share shifts, title keyword lift and generates insights.
 - `analyzer/main.py` writes `docs/widget.json` (compact, read by the widget), `docs/report.json` (full) and `data/history.json` (8 days of player counts).
-- `.github/workflows/analyze.yml` runs every 2 hours and commits the results.
+- `.github/workflows/analyze.yml` runs every hour and commits the results.
 
 ## Local run
 ```

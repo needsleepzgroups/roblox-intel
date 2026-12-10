@@ -267,7 +267,11 @@ def analyze_games(games, history, now):
     def view(r):
         return {"name": short(clean_name(r["name"]), 26), "playing": fmt_num(r["playing"]),
                 "genre": r["genre"], "tag": label(r), "change": change_text(r),
-                "rating": f"{r['rating'] * 100:.0f}%", "place": r["place"]}
+                "rating": f"{r['rating'] * 100:.0f}%", "place": r["place"],
+                "id": r["id"], "n": r["playing"],
+                "pct": (round((r["playing"] - r["prev24"]) / max(r["prev24"], 1) * 100, 1)
+                        if r["prev24"] is not None else None),
+                "trend": "up" if r["momentum"] >= 0.6 else ("down" if r["momentum"] <= -0.7 else "flat")}
 
     min_ccu = 1500
     rising = [view(r) for r in rows if r["playing"] >= min_ccu and r["momentum"] > 0.4][:6]

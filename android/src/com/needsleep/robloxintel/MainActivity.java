@@ -55,12 +55,16 @@ public class MainActivity extends Activity {
         add(d.optString("headline"), 19, "#F4F5F8", true);
         List<Store.Row> rows = Store.rows(d);
         for (Store.Row r : rows) {
-            if (r.section) {
+            if (r.section()) {
                 TextView t = add(r.title, 14, "#00F0FF", true);
                 t.setPadding(0, dp(14), 0, dp(2));
             } else {
-                add(r.title + (r.right.isEmpty() ? "" : "   " + r.right), 15, "#F4F5F8", false);
+                String head = (r.icon.isEmpty() ? "" : r.icon + " ") + r.title;
+                if (!r.right.isEmpty()) head += "   " + r.right;
+                if (!r.pill.isEmpty()) head += "   " + r.pill;
+                add(head, 15, "#F4F5F8", false);
                 if (!r.sub.isEmpty()) add(r.sub, 13, "#B3F4F5F8", false);
+                if (!r.sub2.isEmpty()) add(r.sub2, 13, "#B3F4F5F8", false);
             }
         }
         add("\nเพิ่มวิดเจ็ต: แตะค้างหน้าจอหลัก → วิดเจ็ต → Roblox Intel", 12, "#99F4F5F8", false)

@@ -3,42 +3,57 @@
     android:id="@+id/row"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingTop="4dp"
-    android:paddingBottom="4dp">
+    android:orientation="horizontal"
+    android:paddingTop="7dp"
+    android:paddingBottom="7dp">
+
+    <ImageView
+        android:id="@+id/dot"
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:layout_marginTop="7dp"
+        android:layout_marginEnd="10dp"
+        android:src="@drawable/dot_cool"
+        android:contentDescription="dot" />
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:layout_weight="1"
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/title"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textColor="#F4F5F8"
-            android:textSize="13sp"
+            android:ellipsize="end"
             android:maxLines="2"
-            android:ellipsize="end" />
+            android:textColor="#F4F5F8"
+            android:textSize="13.5sp" />
 
         <TextView
-            android:id="@+id/right"
-            android:layout_width="wrap_content"
+            android:id="@+id/sub"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:textColor="#00F0FF"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:maxLines="1" />
+            android:layout_marginTop="1dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="#8B93A7"
+            android:textSize="11.5sp" />
     </LinearLayout>
 
     <TextView
-        android:id="@+id/sub"
-        android:layout_width="match_parent"
+        android:id="@+id/pill"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="#B3F4F5F8"
-        android:textSize="11.5sp"
-        android:maxLines="2"
-        android:ellipsize="end" />
+        android:layout_marginStart="8dp"
+        android:background="@drawable/pill_flat"
+        android:fontFamily="sans-serif-medium"
+        android:maxLines="1"
+        android:paddingStart="7dp"
+        android:paddingEnd="7dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp"
+        android:textColor="#AEB6C8"
+        android:textSize="10.5sp" />
 </LinearLayout>

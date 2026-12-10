@@ -73,7 +73,8 @@ public class IntelWidget extends AppWidgetProvider {
             RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget);
             if (d != null) {
                 v.setTextViewText(R.id.headline, d.optString("headline", "Roblox Intel"));
-                v.setTextViewText(R.id.updated, (loading ? "⟳ " : "อัปเดต ") + d.optString("updated_th", ""));
+                v.setTextViewText(R.id.updated, (loading ? "กำลังอัปเดต…" : "ตลาดเกม Roblox · " + d.optString("updated_th", "")));
+                fillMarket(ctx, v, d.optJSONObject("market"), mgr.getAppWidgetOptions(id));
             } else {
                 v.setTextViewText(R.id.headline, ctx.getString(loading ? R.string.loading : R.string.empty));
                 v.setTextViewText(R.id.updated, "");
@@ -99,6 +100,52 @@ public class IntelWidget extends AppWidgetProvider {
             mgr.updateAppWidget(id, v);
         }
         mgr.notifyAppWidgetViewDataChanged(ids, R.id.list);
+    }
+
+    static void fillMarket(Context ctx, RemoteViews v, JSONObject m, android.os.Bundle opts) {
+        if (m == null) {
+            v.setViewVisibility(R.id.market, android.view.View.GONE);
+            return;
+        }
+        v.setViewVisibility(R.id.market, android.view.View.VISIBLE);
+        v.setTextViewText(R.id.total, m.optString("total", "—"));
+        if (!m.isNull("pct") && m.has("pct")) {
+            double p = m.optDouble("pct");
+            v.setTextViewText(R.id.total_pill, Store.pct(p) + " 24ชม.");
+            v.setInt(R.id.total_pill, "setBackgroundResource", p >= 0 ? R.drawable.pill_up : R.drawable.pill_down);
+            v.setTextColor(R.id.total_pill, p >= 0 ? Charts.UP : Charts.DOWN);
+        } else {
+            v.setTextViewText(R.id.total_pill, m.optInt("count") + " เกม");
+            v.setInt(R.id.total_pill, "setBackgroundResource", R.drawable.pill_flat);
+            v.setTextColor(R.id.total_pill, 0xFFAEB6C8);
+        }
+        JSONObject f = m.optJSONObject("fc");
+        String fcText;
+        if (f != null) {
+            fcText = "คาดอีก 24ชม. " + f.optString("p") + " (" + Store.pct(f.optDouble("pct")) + ")\nโอกาสขึ้น "
+                    + f.optInt("up") + "% · ความแม่น" + f.optString("conf");
+        } else {
+            fcText = "การคาดการณ์จะเริ่มเมื่อมีข้อมูลย้อนหลัง ≥4 ชม.";
+        }
+        v.setTextViewText(R.id.forecast, fcText);
+
+        int heat = m.optInt("heat", 50);
+        v.setTextViewText(R.id.heat, String.valueOf(heat));
+        v.setTextViewText(R.id.heat_label, "ดัชนีตลาด · " + m.optString("heat_label"));
+        float dens = Math.min(ctx.getResources().getDisplayMetrics().density, 2.5f);
+        v.setImageViewBitmap(R.id.gauge, Charts.gauge(heat, Math.round(92 * dens), Math.round(56 * dens), dens));
+
+        int[] s = Store.ints(m.optJSONArray("s"));
+        long[] fc = Store.fc(f);
+        int wDp = opts != null ? opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300) : 300;
+        int chartW = Math.max(200, wDp - 58);
+        float cd = Math.min(dens, 2f);
+        v.setImageViewBitmap(R.id.chart, Charts.spark(s, fc, Math.round(chartW * cd), Math.round(70 * cd), cd, 0.25f, true));
+        boolean thin = s == null || s.length < 2;
+        v.setViewVisibility(R.id.chart_note, thin ? android.view.View.VISIBLE : android.view.View.GONE);
+        v.setTextViewText(R.id.chart_note, "กำลังสะสมข้อมูลกราฟ… (อัปเดตทุกชั่วโมง)");
+        double span = m.optDouble("span_h", 0);
+        v.setTextViewText(R.id.axis_l, span >= 1 ? "−" + Math.round(span) + "ชม." : "");
     }
 
     static void renderError(Context ctx, String msg) {
