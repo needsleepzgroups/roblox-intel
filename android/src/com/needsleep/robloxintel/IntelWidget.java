@@ -98,7 +98,7 @@ public class IntelWidget extends AppWidgetProvider {
             v.setOnClickPendingIntent(R.id.refresh, PendingIntent.getBroadcast(ctx, 0, refresh,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
-            Intent open = new Intent(Intent.ACTION_VIEW);
+            Intent open = new Intent(ctx, LinkActivity.class);
             v.setPendingIntentTemplate(R.id.list, PendingIntent.getActivity(ctx, 1, open,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE));
 
