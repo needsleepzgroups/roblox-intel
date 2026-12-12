@@ -57,10 +57,14 @@
    "id": "nvidia/nemotron-3.5-super-vl:free",
    "added": "2026-12-10T16:09:11+00:00",
    "ctx": 1000000,
-   "tries": 1,
-   "last_try": "2026-12-10T16:09:11+00:00",
+   "tries": 2,
+   "last_try": "2026-12-12T16:57:22+00:00",
    "last_fail": "2026-12-10T16:09:11+00:00",
-   "err": "ValueError: ตอบไม่เป็น JSON ที่ใช้ได้"
+   "err": "",
+   "ok": 1,
+   "q_sum": 1.0,
+   "lat_sum": 34.9,
+   "last_ok": "2026-12-12T16:57:22+00:00"
   },
   "nvidia/nemotron-3.5-lightning:free": {
    "id": "nvidia/nemotron-3.5-lightning:free",
@@ -84,12 +88,12 @@
    "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
    "added": "2026-12-10T16:09:11+00:00",
    "ctx": 256000,
-   "tries": 3,
-   "last_try": "2026-12-12T01:34:22+00:00",
-   "ok": 3,
-   "q_sum": 3.0,
-   "lat_sum": 101.6,
-   "last_ok": "2026-12-12T01:34:22+00:00",
+   "tries": 4,
+   "last_try": "2026-12-12T16:57:22+00:00",
+   "ok": 4,
+   "q_sum": 4.0,
+   "lat_sum": 230.5,
+   "last_ok": "2026-12-12T16:57:22+00:00",
    "err": ""
   },
   "google/gemma-4-26b-a4b-it:free": {
@@ -112,44 +116,43 @@
   }
  },
  "day": "2026-12-12",
- "calls": 2,
- "at": "2026-12-12T01:34:22+00:00",
+ "calls": 4,
+ "at": "2026-12-12T16:57:22+00:00",
  "ai": {
-  "summary": "สรุปภาพรวมตลาดตอนนี้ 1-2 ประโยค",
-  "outlook": "ตลาดน่าจะเพิ่มต่อใน 24-72ชม. ด้วยเกม Simulation และ Adventure ที่เพิ่ม % สูงและอัปเดตใหม่",
+  "summary": "ตลาด Roblox มีผู้เล่นรวม 14.6M คน คึกคัก เนื่องจาก Simulation 36% share เพิ่ม +6.3 จุด",
+  "outlook": "คาดว่าผู้เล่นจะเพิ่มต่อเนื่องถึง ~16.6M คน (+14.2%) เนื่องจาก Simulation ยังครองส่วนใหญ่และเกมใหม่แทรกได้",
   "movers": [
    {
-    "name": "Baan Din Dee",
-    "why": "เพิ่ม 1697% ใน 24ชม., rating 88%, กำลังขึ้นแรง"
+    "name": "Polish Car Driving",
+    "why": "เพิ่ม 734% ใน 24ชม., แนว Simulation สูง rating 85%"
    },
    {
-    "name": "NFL Universe Football",
-    "why": "เพิ่ม 742% ใน 24ชม., rating 90%, กำลังมาแรง"
+    "name": "Throw An Egg Into Space",
+    "why": "เพิ่ม 271% ใน 24ชม., โอกาสถึง 360K คน (+43%)"
    },
    {
-    "name": "River Hunter",
-    "why": "เพิ่ม 731% ใน 24ชม., rating 90%, กำลังขึ้น"
+    "name": "Fisch",
+    "why": "เพิ่ม 582% ใน 24ชม., rating 91% สูงแนว Simulation"
    },
    {
-    "name": "Snipe For Animals",
-    "why": "เพิ่ม 523% ใน 24ชม., rating 96%, กำลังขึ้น"
+    "name": "Emergency Hamburg",
+    "why": "เพิ่ม 529% ใน 24ชม., rating 86% สูง"
    }
   ],
   "news": {
-   "0": "การปรับ ProductId ทำให้ตรวจสอบรายได้ Robux ยากขึ้น ต้องตรวจเกมทันที",
-   "1": "อัปเดตวัสดุให้สมจริงเพิ่มประสิทธิภาพ, dev ควรทดสอบประสิทธิภาพ",
-   "2": "ระบบ Badges ใหม่ให้สถิติความหายาก, dev ใช้ analytics ใหม่",
-   "3": "อนุญาตแอปบุคคลภายนอกเพิ่มสังคม, dev ต้องจัดการการเชื่อมต่อ"
+   "0": "การบังคับใช้ sunsetting ProductId ใน GetProductInfoAsync() มีผลต่อรายได้ Robux ต้องตรวจเกมทันที",
+   "1": "อัปเดต Engine/ประสิทธิภาพเพิ่มความสมจริงของวัสดุ",
+   "2": "ฟีเจอร์ Social ใหม่ใช้ได้แล้วสำหรับผู้เล่น",
+   "3": "Analytics ใหม่ช่วยติดตามอัตราการมอบเหรียญ"
   },
   "trends": [
-   "Survival มีแนวโน้มแรงต่อเนื่อง ด้วยส่วนแบ่ง 14% (+3 จุด)",
-   "Simulation ยังครองอันดับกลาง ด้วย 29% share (+0.3 จุด)",
-   "Adventure เติบโตเร็ว 3% share (+0.1) ด้วยเกมใหม่ 10 เกม"
+   "Simulation ครอง 36% share (+6.3 จุด) ยังไม่มีเจ้าตลาด",
+   "Roleplay & Avatar Sim เพิ่ม 4% share ดue to เกมอายุสั้น",
+   "Party & Casual ลด 0.2 จุด อาจลดความสนใจ"
   ],
   "watch": [
-   "ระบบแบน/มอดเดอเรชันอาจทำให้เกมของคุณถูกตัดทอน",
-   "ปัญหาแลคและหน่วยความจำจาก Streaming ทำให้ประสบการณ์ลดลง",
-   "Sunsetting ProductId ใน GetProductInfoAsync() กำลังบังคับใช้, ต้องตรวจสอบรายได้"
+   "ตรวจระบบแบน/มอดเดอเรชันที่มี 10 กระทู้",
+   "แก้ไขฟิสิกส์/เรนเดอร์ที่ทำให้ Studio ค้าง"
   ],
   "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
  }
