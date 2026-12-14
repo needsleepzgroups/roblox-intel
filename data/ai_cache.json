@@ -92,12 +92,12 @@
    "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
    "added": "2026-12-10T16:09:11+00:00",
    "ctx": 256000,
-   "tries": 6,
-   "last_try": "2026-12-13T22:53:39+00:00",
-   "ok": 6,
-   "q_sum": 6.0,
-   "lat_sum": 281.7,
-   "last_ok": "2026-12-13T22:53:39+00:00",
+   "tries": 7,
+   "last_try": "2026-12-14T10:47:15+00:00",
+   "ok": 7,
+   "q_sum": 7.0,
+   "lat_sum": 337.4,
+   "last_ok": "2026-12-14T10:47:15+00:00",
    "err": ""
   },
   "google/gemma-4-26b-a4b-it:free": {
@@ -117,47 +117,61 @@
    "last_try": "2026-12-10T16:09:11+00:00",
    "last_fail": "2026-12-10T16:09:11+00:00",
    "err": "ติดลิมิต (429)"
+  },
+  "~z-ai/glm-latest:free": {
+   "id": "~z-ai/glm-latest:free",
+   "added": "2026-12-14T10:47:15+00:00",
+   "ctx": 1048576,
+   "tries": 1,
+   "last_try": "2026-12-14T10:47:15+00:00",
+   "last_fail": "2026-12-14T10:47:15+00:00",
+   "err": "ติดลิมิต (429)"
+  },
+  "z-ai/glm-5.3:free": {
+   "id": "z-ai/glm-5.3:free",
+   "added": "2026-12-14T10:47:15+00:00",
+   "ctx": 1048576
   }
  },
- "day": "2026-12-13",
- "calls": 4,
- "at": "2026-12-13T22:53:39+00:00",
+ "day": "2026-12-14",
+ "calls": 2,
+ "at": "2026-12-14T10:47:15+00:00",
  "ai": {
-  "summary": "ตลาด Roblox มีผู้เล่นรวม 8.9M คน ลด 39.6% ใน 24 ชม., สภาพเย็นและแนวโน้มลดต่อ",
-  "outlook": "ตลาดคาดว่าจะยังคงเย็นลง 24-72 ชม. เนื่องจากหลายเกมหลักลด sharp แต่ Make a Story และ Ragdoll Prison มีแนวโน้มเพิ่ม",
+  "summary": "ตลาด Roblox มีผู้เล่นรวม 7.5M คน ลด 27% ใน 24 ชม., ความร้อนเย็น (heat_index 36) และคาดการณ์ผู้เล่น 6.7M คน ลด 9.9%",
+  "outlook": "น่าจะคงที่หรือฟื้นตัวช้าๆ เนื่องจากเกมบางตัวเติบโตเร็วแต่ตลาดโดยรวมเย็น",
   "movers": [
    {
-    "name": "Make a Story",
-    "why": "ทำให้ผู้เล่นสร้างเรื่องเพิ่มขึ้น 109% ใน 24 ชม., แนว Adventure กำลังมา"
+    "name": "Ragdoll Prison",
+    "why": "เพิ่ม 105% ใน 24 ชม., แนว Simulation ขึ้นแรง"
    },
    {
-    "name": "Ragdoll Prison",
-    "why": "เพิ่ม 91% ใน 24 ชม., Simulation ยังคงเติบโตต่อ"
+    "name": "Anime Pixel Legends",
+    "why": "เพิ่ม 83% ใน 24 ชม., RPG ยังครองส่วนแบ่ง 16%"
    },
    {
     "name": "One Block Horrors But Gun",
-    "why": "เพิ่ม 41% ใน 24 ชม., Survival ยังคงแข็งแกร่ง"
+    "why": "เพิ่ม 77% ใน 24 ชม., Survival ยังเติบโต"
    },
    {
-    "name": "IT HELPS YOU CLEAN",
-    "why": "เพิ่ม 54% ใน 24 ชม., Survival ใหม่แข็งแกร่ง"
+    "name": "ROB RUSH",
+    "why": "เพิ่ม 40% ใน 24 ชม., Action มีการเติบโต"
    }
   ],
   "news": {
-   "0": "Roblox กำลังบังคับใช้ Sunsetting ProductId ทำให้ dev ต้องตรวจเกมเพื่อปรับรายได้ Robux ทันที",
-   "1": "Roblox เปิดใช้ Third‑Party Apps/Launchers ใหม่เพื่อเพิ่มฟีเจอร์ Social ให้ผู้เล่น",
-   "2": "อัปเดต Engine ใหม่ช่วยให้ materiales มีความสมจริงเพิ่มประสิทธิภาพเกม",
-   "3": "Badges ใหม่ให้ข้อมูล Analytics ทำให้ dev วัดผลการรับรางวัลได้"
+   "0": "Sunsetting ProductId in GetProductInfoAsync() – กำลังบังคับใช้ ลดรายได้ Robux ต้องตรวจเกมทันที",
+   "1": "A Reminder About Third-Party Apps, Launchers, and Extensions – ใช้ฟีเจอร์ Social ใหม่ได้แล้ว ช่วยเพิ่มการมีส่วนร่วม",
+   "2": "[Early Access] Build Richer, More Believable Materials: Coat, Occlusi… – อัปเดต Engine/ประสิทธิภาพ เพิ่มคุณภาพกราฟิก",
+   "3": "[Full Release] Badges Updates: Awarded Dates, Rarity Stats, Badges In… – ใหม่ Analytics ใช้ได้แล้ว ช่วยวิเคราะห์ผล"
   },
   "trends": [
-   "RPG มีส่วนแบ่ง 12% (+3.6) แสดงความแรงต่อเนื่อง",
-   "Survival ยังไม่มีเจ้าตลาดใหญ่ (อันดับ 1 16%) ทำให้เกมใหม่มีโอกาส",
-   "Adventure กำลังเติบโตจาก Make a Story (+109%)"
+   "RPG เพิ่มส่วนแบ่งเป็น 16% (+5.8 จุด) – แนว RPG ยังร้อนแรง",
+   "Simulation 37% share, เปลี่ยนแปลง +0.6 – Simulation คงที่แต่ยังเป็นแนวหลัก",
+   "Action share 6% ลด -0.8 – Action กำลังถดถอย"
   ],
   "watch": [
-   "จับตา Make a Story และ Ragdoll Prison ที่มีการเติบโตสูง",
-   "ตรวจสอบระบบแบน/มอดเดอเรชันที่มีปัญหา 10 กระทู้",
-   "ปรับเกมตามประกาศ Sunsetting ProductId ใน GetProductInfoAsync()"
+   "UI/ข้อความ ปัญหา UI กับข้อความยังเป็นที่จับ目 – ต้องตรวจแก้บัค",
+   "ระบบแบน/มอดเดอเรชัน ปัญหาการแบนผิด – ตรวจสอบระบบมอด",
+   "อัปเดตบ่อย (ทุก 10ชม.) – ควรปล่อย patch หรืออัปเดตบ่อย"
   ],
   "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
  }
