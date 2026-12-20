@@ -13,9 +13,9 @@
    "id": "recursive/flint-v1.1:free",
    "added": "2026-12-10T16:09:11+00:00",
    "ctx": 262144,
-   "tries": 2,
-   "last_try": "2026-12-17T03:17:36+00:00",
-   "last_fail": "2026-12-17T03:17:36+00:00",
+   "tries": 3,
+   "last_try": "2026-12-20T06:25:29+00:00",
+   "last_fail": "2026-12-20T06:25:29+00:00",
    "err": "ValueError: JSON ใช้ไม่ได้ (finish=length, 0 ตัวอักษร: )"
   },
   "scaledown/toolcall:free": {
@@ -83,12 +83,12 @@
    "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
    "added": "2026-12-10T16:09:11+00:00",
    "ctx": 256000,
-   "tries": 12,
-   "last_try": "2026-12-20T01:01:42+00:00",
-   "ok": 11,
-   "q_sum": 11.0,
-   "lat_sum": 557.4,
-   "last_ok": "2026-12-20T01:01:42+00:00",
+   "tries": 13,
+   "last_try": "2026-12-20T06:25:29+00:00",
+   "ok": 12,
+   "q_sum": 12.0,
+   "lat_sum": 585.3,
+   "last_ok": "2026-12-20T06:25:29+00:00",
    "err": "",
    "last_fail": "2026-12-16T23:05:36+00:00"
   },
@@ -160,44 +160,44 @@
   }
  },
  "day": "2026-12-20",
- "calls": 5,
- "at": "2026-12-20T01:01:42+00:00",
+ "calls": 7,
+ "at": "2026-12-20T06:25:29+00:00",
  "ai": {
-  "summary": "ตลาด Roblox มีผู้เล่นรวม 10.7M คน ลด 0.3% ใน 24 ชม., ความร้อนปกติที่ 55",
-  "outlook": "คาดว่าผู้เล่นจะลดต่อเนื่อง 24-72 ชม. เนื่องจาก Simulation ยังครองส่วนแบ่งสูงและเกมใหม่เพิ่มแรงขับ",
+  "summary": "ตลาด Roblox มีผู้เล่นรวม 10.4M คน เพิ่ม 2.8% ใน 24ชม. คึกคักแต่ forecast พบการลดลง 3.8%",
+  "outlook": "ตลาดยังคงคึกคักแต่มีแนวโน้มลดลงเล็กน้อย เนื่องจาก forecast p ลด 3.8%",
   "movers": [
    {
-    "name": "Baan Din Dee",
-    "why": "Baan Din Dee เพิ่ม 1349% ใน 24ชม. แรงขับจาก Simulation ที่กำลังมาแรง"
+    "name": "Funny Bunny",
+    "why": "Funny Bunny เพิ่ม 301% ใน 24ชม. แสดงแนวโน้มขาขึ้น"
    },
    {
-    "name": "UNTITLED RPG",
-    "why": "UNTITLED RPG เพิ่ม 978% ใน 24ชม. แรงขับจาก RPG ที่เติบโตเร็ว"
+    "name": "Pump Lot Anomaly",
+    "why": "Pump Lot Anomaly เพิ่ม 25% แต่ forecast พุ่ง 336% น่าจะเติบโตต่อ"
    },
    {
-    "name": "River Hunter",
-    "why": "River Hunter เพิ่ม 887% ใน 24ชม. แรงขับจาก Adventure ที่ได้รับความนิยม"
+    "name": "Monke Duo",
+    "why": "Monke Duo ลด 75% ใน 24ชม. ส่งสัญญาณขาลown"
    },
    {
-    "name": "BEYBLADE X-BATTLES",
-    "why": "BEYBLADE X-BATTLES เพิ่ม 365% ใน 24ชม. แรงขับจาก Action ที่มีอัตราการเติบโตสูง"
+    "name": "Adopt Me",
+    "why": "Adopt Me ลด 43% ใน 24ชม. แสดงแนวโน้มขาลown"
    }
   ],
   "news": {
-   "0": "สรุปสัปดาห์ที่ผ่านมาอาจให้ข้อมูลเพิ่มช่องทางขายเพื่อเพิ่มรายได้ dev",
-   "1": "ประกาศ Pre‑Roll Ads เปิดโอกาสเพิ่มรายได้จากโฆษณา",
-   "2": "Headless Roblox Studio MCP ใหม่ใช้ได้แล้ว ช่วย dev สร้างเกมได้เร็วขึ้น",
-   "3": "Beta เป้าหมายโฆษณาใหม่สำหรับเซสชั่นยาว ช่วยเพิ่มรายได้ dev"
+   "0": "สรุปสัปดาห์ Dec 14‑18 2026 พร้อมแนะนำช่องทางขายใหม่เพื่อเพิ่มรายได้",
+   "1": "ประกาศ Pre‑Roll Ads ใหม่ให้ผู้พัฒนา earn จากโฆษณา",
+   "2": "Headless Roblox Studio MCP เปิดให้ใช้ early access ทันที",
+   "3": "ทดสอบ Goal ใหม่สำหรับการเล่นนานๆ เพื่อเพิ่มรายได้"
   },
   "trends": [
-   "Simulation ครองส่วนแบ่ง 31% (+3.1 จุด/24ชม.)",
-   "เกมใหม่ที่อายุไม่ถึงเดือนมี 41 เกม ตลาดยังรับใหม่",
-   "แนว Action, PVP, Ragdoll กำลังได้รับความสนใจ"
+   "Simulation ครอง 34% share และเพิ่ม +2.1 จุด/24ชม.",
+   "Survival ยังไม่มีเกมอันดับ 1 (p_up 69) น่าจะเติบโต",
+   "Adventure มี new games 11 รายการ แสดงแนวคงที่"
   ],
   "watch": [
-   "ระวังระบบแบน/มอดเดอเรชันที่อาจทำให้ผู้ใช้ถูกตัด",
-   "ตรวจสอบบั๊ก Studio ที่ทำให้เกมค้างหรือ Crash บน Windows",
-   "ปรับเกมตาม Inventory Privacy Update สำหรับ Marketplace"
+   "ตรวจสอบระบบแบน/มอดเดอเรชันที่มี 8 กระทู้",
+   "ติดตามการอัปเดตฟิสิกส์/เรนเดอร์บน MacOS client",
+   "留意การปรับ Inventory Privacy สำหรับ Marketplaceservice"
   ],
   "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
  }
