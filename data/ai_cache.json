@@ -4,10 +4,14 @@
    "id": "~recursive/flint-latest:free",
    "added": "2026-12-10T16:09:11+00:00",
    "ctx": 262144,
-   "tries": 6,
-   "last_try": "2026-12-29T02:29:01+00:00",
+   "tries": 7,
+   "last_try": "2027-01-01T17:29:16+00:00",
    "last_fail": "2026-12-29T02:29:01+00:00",
-   "err": "ValueError: JSON ใช้ไม่ได้ (finish=length, 0 ตัวอักษร: )"
+   "err": "",
+   "ok": 1,
+   "q_sum": 0.5,
+   "lat_sum": 168.1,
+   "last_ok": "2027-01-01T17:29:16+00:00"
   },
   "recursive/flint-v1.1:free": {
    "id": "recursive/flint-v1.1:free",
@@ -83,12 +87,12 @@
    "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
    "added": "2026-12-10T16:09:11+00:00",
    "ctx": 256000,
-   "tries": 46,
-   "last_try": "2027-01-01T08:26:16+00:00",
-   "ok": 44,
-   "q_sum": 43.511,
-   "lat_sum": 2207.7,
-   "last_ok": "2027-01-01T08:26:16+00:00",
+   "tries": 47,
+   "last_try": "2027-01-01T17:29:16+00:00",
+   "ok": 45,
+   "q_sum": 44.447,
+   "lat_sum": 2230.0,
+   "last_ok": "2027-01-01T17:29:16+00:00",
    "err": "",
    "last_fail": "2026-12-27T01:33:41+00:00"
   },
@@ -160,44 +164,44 @@
   }
  },
  "day": "2027-01-01",
- "calls": 4,
- "at": "2027-01-01T08:26:16+00:00",
+ "calls": 6,
+ "at": "2027-01-01T17:29:16+00:00",
  "ai": {
-  "summary": "ตลาด Roblox มีผู้เล่นรวม 11.1M คน ลด 11.4% ใน 24 ชม. แต่ยังคงอยู่ที่ระดับปกติ",
-  "outlook": "น่าจะมีการฟื้นตัวช้าๆ หากทีมพัฒนาตอบสนอง bug และใช้ฟีเจอร์ใหม่เร็วๆ",
+  "summary": "ตลาด Roblox มีผู้เล่นรวม 13.9M คน ลด 0.5% ใน 24 ชม. แต่คาดว่าจะเพิ่มขึ้น 17% ไปที่ 16.2M คนด้วยความมั่นใจสูง",
+  "outlook": "มีแนวโน้มตลาดจะขึ้นต่อใน 24‑72 ชม. เนื่องจากเกม Simulation กำลังร้อนแรงและมีโอกาสเพิ่มช่องทางรายได้จากโฆษณา",
   "movers": [
    {
-    "name": "Giftsplosion",
-    "why": "เพิ่ม +392% 24ชม., แรงโจมตี leisure, น่าจะขยับต่อ"
+    "name": "Build a Monster Engine",
+    "why": "+749% 24h, rating 86%, strong upward trend, likely to keep rising"
    },
    {
-    "name": "Close The Elevator",
-    "why": "เพิ่ม +382% 24ชม., แรงโจมตี survival, น่าจะขยับต่อ"
+    "name": "Realistic Submarine Destr…",
+    "why": "+208% 24h, rating 85%, upward trend, likely to rise"
    },
    {
-    "name": "Emergency Hamburg",
-    "why": "ลด -74% 24ชม., ความนิยมลด, น่าจะลงต่อ"
+    "name": "Hijack A Plane",
+    "why": "+310% 24h, rating 83%, upward trend, likely to rise"
    },
    {
-    "name": "911 operator simulator",
-    "why": "ลด -64% 24ชม., ความนิยมลด, น่าจะลงต่อ"
+    "name": "Basketball Zero",
+    "why": "+146% 24h, rating 98%, upward trend, likely to rise"
    }
   ],
   "news": {
-   "0": "Weekly Recap: Dec 14‑18 2026 – กระทบรายได้โดยตรง, แนะนำทดลองช่องทางขายใหม่",
-   "1": "Early Access Program – Headless Roblox Studio MCP – ใหม่ใช้ได้แล้ว, ช่วย dev ปรับปรุงเกม",
-   "2": "Pre-Roll Ads – เพิ่มช่องทางขายโดยตรง, สามารถเพิ่มรายได้จากโฆษณา",
-   "3": "New Ad Goal for Longer Play Sessions – ทดสอบการเล่นนาน, เพิ่มโอกาสขายโฆษณา"
+   "0": "Weekly Recap Dec 14‑18 2026: highlights direct revenue impact and suggests testing new sales channels",
+   "1": "Headless Roblox Studio MCP now in Early Access, giving devs new studio tools",
+   "2": "Pre‑roll ads introduced as a new direct revenue source for developers",
+   "3": "Beta ad goal for longer play sessions aims to boost ad earnings for devs"
   },
   "trends": [
-   "Survival ขึ้นแรง 13% share, กำลังมาแรง",
-   "เกมใหม่ที่อายุ <1เดือนเพิ่ม 76 เกม, ตลาดยังรับเกมใหม่",
-   "อัปเดตบ่อยทุก 13ชม., ควรทำการอัปเดตบ่อย"
+   "Simulation games hot: 94 new titles, showing strong demand",
+   "Build, ragdoll, PVP themes rising, matching hot title words",
+   "RPG share rising, indicating growing RPG interest"
   ],
   "watch": [
-   "จับตา bug Studio ค้าง/หยุดทำงาน, ปรับปรุงก่อนเผยแพร่",
-   "ติดตามเกม Survival ที่เพิ่มเร็ว, พิจารณาติดตั้งหรือทำคอนเทนต์",
-   "สังเกตการอัปเดตบ่อย 13ชม., วางแผนการอัปเดตที่สม่ำเสมอ"
+   "Watch rising simulation games, update frequently (~11h)",
+   "Watch new ad tools like pre‑roll and longer play ads for revenue",
+   "Watch ban/moderation and memory leak issues affecting games"
   ],
   "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
  }
